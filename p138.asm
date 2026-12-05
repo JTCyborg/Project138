@@ -73,6 +73,30 @@ InstallIM2:
 
 InterruptWait:
         HALT
+        ; SPACE (keyboard row 7FFE, bit 0) advances to the 16-entry palette.
+        LD      BC,$7FFE
+        IN      A,(C)
+        BIT     0,A
+        JR      NZ,InterruptWait
+        LD      A,(Mode16Flag)
+        OR      A
+        JR      NZ,InterruptWait
+        LD      A,1
+        LD      (Mode16Flag),A
+
+        ; Rebuild the existing 96x32-byte raster stream in place.
+        ; Interrupts are paused only while the 3072-byte table is rewritten.
+        DI
+        LD      DE,MCData
+        LD      B,96
+Fill16ColourRows:
+        PUSH    BC
+        LD      HL,MCData16Pattern
+        LD      BC,32
+        LDIR
+        POP     BC
+        DJNZ    Fill16ColourRows
+        EI
         JR      InterruptWait
 
 StartupMessage:
@@ -80,8 +104,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "8 COLOUR RASTER BASELINE",13
-        DB      "8 VERTICAL COLOUR BANDS",13
+        DB      "8 COLOUR RASTER TEST",13
+        DB      "PRESS SPACE FOR 16 COLOURS",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -3876,6 +3900,15 @@ PurpleDelay:
 
 SavedSP:
         DW      0
+Mode16Flag:
+        DB      0
+
+; Sixteen Spectrum attribute colour entries: normal 0-7, then bright 0-7.
+; Each entry occupies two adjacent attribute cells (16 vertical bands).
+; Bright black is included as an attribute entry, although it looks black.
+MCData16Pattern:
+        DB      0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7
+        DB      64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71
 
 ; 96 raster slots are divided into four 24-slot test bands.
 ; Each 8-pixel column shows a colour pair across the alternating screens:
