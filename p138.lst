@@ -129,7 +129,7 @@
 112   8223 31 20 58             LD      SP,$5820
 113   8226
 114   8226                      ; Calibrated delay to the upper edge of the active display.
-115   8226 01 9F 02             LD      BC,671
+115   8226 01 A6 02             LD      BC,678
 116   8229              PurpleDelay:
 117   8229 0B                   DEC     BC
 118   822A 78                   LD      A,B
