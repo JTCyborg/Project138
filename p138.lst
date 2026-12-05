@@ -25,145 +25,127 @@
  24   8000 F3                   DI
  25   8001 31 FF BF             LD      SP,$BFFF
  26   8004
- 27   8004 3E 01                LD      A,1
- 28   8006 D3 FE                OUT     ($FE),A
- 29   8008
- 30   8008 21 2F 80             LD      HL,StartupMessage
- 31   800B              PrintStartup:
- 32   800B 7E                   LD      A,(HL)
- 33   800C B7                   OR      A
- 34   800D 28 04                JR      Z,InstallInterrupt
- 35   800F D7                   RST     $10
- 36   8010 23                   INC     HL
- 37   8011 18 F8                JR      PrintStartup
- 38   8013
- 39   8013              InstallInterrupt:
- 40   8013                      ; With I=$81 and interrupt bus byte FFh, IM 2 reads vector at 81FFh.
- 41   8013 21 01 82             LD      HL,InterruptHandler
- 42   8016 22 FF 81             LD      (IM2Vector),HL
- 43   8019 3E 81                LD      A,$81
- 44   801B ED 47                LD      I,A
- 45   801D ED 5E                IM      2
- 46   801F FB                   EI
- 47   8020
- 48   8020              RasterWait:
- 49   8020 76                   HALT
- 50   8021
- 51   8021                      ; Fixed phase: approximately 32 scanlines after the INT handler.
- 52   8021                      ; 276 * 26 = 7176 T-states, plus loop setup and OUT overhead.
- 53   8021 01 14 01             LD      BC,276
- 54   8024              DelayLoop:
- 55   8024 0B                   DEC     BC
- 56   8025 78                   LD      A,B
- 57   8026 B1                   OR      C
- 58   8027 20 FB                JR      NZ,DelayLoop
- 59   8029
- 60   8029 3E 02                LD      A,2
- 61   802B D3 FE                OUT     ($FE),A
- 62   802D 18 F1                JR      RasterWait
- 63   802F
- 64   802F              StartupMessage:
- 65   802F 0D 0D                DB      13,13
- 66   8031 50 52 4F 4A          DB      "PROJECT138",13
- 66   8035 45 43 54 31
- 66   8039 33 38 0D
- 67   803C 50 45 4E 54          DB      "PENTAGON 1024",13,13
- 67   8040 41 47 4F 4E
- 67   8044 20 31 30 32
- 67   8048 34 0D 0D
- 68   804B 54 52 2D 44          DB      "TR-DOS BOOT OK",13
- 68   804F 4F 53 20 42
- 68   8053 4F 4F 54 20
- 68   8057 4F 4B 0D
- 69   805A 46 49 58 45          DB      "FIXED RASTER PHASE",13
- 69   805E 44 20 52 41
- 69   8062 53 54 45 52
- 69   8066 20 50 48 41
- 69   806A 53 45 0D
- 70   806D 42 4F 52 44          DB      "BORDER SPLIT SHOULD BE STABLE",13
- 70   8071 45 52 20 53
- 70   8075 50 4C 49 54
- 70   8079 20 53 48 4F
- 70   807D 55 4C 44 20
- 70   8081 42 45 20 53
- 70   8085 54 41 42 4C
- 70   8089 45 0D
- 71   808B 44 45 4C 41          DB      "DELAY: 276 X 26 T-STATES",13
- 71   808F 59 3A 20 32
- 71   8093 37 36 20 58
- 71   8097 20 32 36 20
- 71   809B 54 2D 53 54
- 71   809F 41 54 45 53
- 71   80A3 0D
- 72   80A4 00                   DB      0
- 73   80A5
- 74   80A5                      ; IM 2 vector occupies 81FFh-8200h.
- 75   80A5                      ORG     $81FF
- 76   81FF 01 82                DW      InterruptHandler
- 77   8201
- 78   8201                      ORG     $8201
- 79   8201              InterruptHandler:
- 80   8201 F5                   PUSH    AF
- 81   8202 3E 01                LD      A,1
- 82   8204 D3 FE                OUT     ($FE),A
- 83   8206 F1                   POP     AF
- 84   8207 FB                   EI
- 85   8208 ED 4D                RETI
- 86   820A
- 87   820A              ProgramEnd:
- 88   820A
- 89   820A              ; =========================================================================
- 90   820A              ; TR-DOS BASIC autostart loader.
- 91   820A              ; =========================================================================
- 92   820A                      ORG     $B000
- 93   B000              CLEAR       EQU     $FD
- 94   B000              RANDOMIZE   EQU     $F9
- 95   B000              USR         EQU     $C0
- 96   B000              REM         EQU     $EA
- 97   B000
- 98   B000              basic_loader:
- 99   B000 00 0A                DB      0,10
-100   B002 0D 00                DW      line10_len
-101   B004              line10:
-102   B004 FD 33 32 37          DB      CLEAR,"32767"
-102   B008 36 37
-103   B00A 0E 00 00 7F          DB      $0E,$00,$00,$7F,$FF,$00
-103   B00E FF 00
-104   B010 0D                   DB      $0D
-105   B011              line10_len EQU $-line10
-106   B011
-107   B011 00 14                DB      0,20
-108   B013 2A 00                DW      line20_len
-109   B015              line20:
-110   B015 F9 C0 31 35          DB      RANDOMIZE,USR,"15619"
-110   B019 36 31 39
-111   B01C 0E 00 00             DB      $0E,$00,$00
-112   B01F 03 3D                DW      15619
-113   B021 3A EA 3A             DB      $3A,REM,$3A
-114   B024 4C 4F 41 44          DB      "LOAD ",34,"P138MAIN",34," CODE 32768"
-114   B028 20 22 50 31
-114   B02C 33 38 4D 41
-114   B030 49 4E 22 20
-114   B034 43 4F 44 45
-114   B038 20 33 32 37
-114   B03C 36 38
-115   B03E 0D                   DB      $0D
-116   B03F              line20_len EQU $-line20
-117   B03F
-118   B03F 00 1E                DB      0,30
-119   B041 0D 00                DW      line30_len
-120   B043              line30:
-121   B043 F9 C0 33 32          DB      RANDOMIZE,USR,"32768"
-121   B047 37 36 38
-122   B04A 0E 00 00             DB      $0E,$00,$00
-123   B04D 00 80                DW      32768
-124   B04F 0D                   DB      $0D
-125   B050              line30_len EQU $-line30
-126   B050
-127   B050 80                   DB      $80
-128   B051              basic_loader_end:
-129   B051
-130   B051                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
-131   B051                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-132   B051
+ 27   8004 21 29 80             LD      HL,StartupMessage
+ 28   8007              PrintStartup:
+ 29   8007 7E                   LD      A,(HL)
+ 30   8008 B7                   OR      A
+ 31   8009 28 04                JR      Z,BorderTest
+ 32   800B D7                   RST     $10
+ 33   800C 23                   INC     HL
+ 34   800D 18 F8                JR      PrintStartup
+ 35   800F
+ 36   800F              ; Standalone ULA border output test. No interrupts and no HALT.
+ 37   800F              ; Each color is held for roughly three frames.
+ 38   800F              BorderTest:
+ 39   800F              BorderBlue:
+ 40   800F 3E 01                LD      A,1
+ 41   8011 D3 FE                OUT     ($FE),A
+ 42   8013 01 00 20             LD      BC,$2000
+ 43   8016              BlueDelay:
+ 44   8016 0B                   DEC     BC
+ 45   8017 78                   LD      A,B
+ 46   8018 B1                   OR      C
+ 47   8019 20 FB                JR      NZ,BlueDelay
+ 48   801B
+ 49   801B 3E 02                LD      A,2
+ 50   801D D3 FE                OUT     ($FE),A
+ 51   801F 01 00 20             LD      BC,$2000
+ 52   8022              RedDelay:
+ 53   8022 0B                   DEC     BC
+ 54   8023 78                   LD      A,B
+ 55   8024 B1                   OR      C
+ 56   8025 20 FB                JR      NZ,RedDelay
+ 57   8027 18 E6                JR      BorderTest
+ 58   8029
+ 59   8029              StartupMessage:
+ 60   8029 0D 0D                DB      13,13
+ 61   802B 50 52 4F 4A          DB      "PROJECT138",13
+ 61   802F 45 43 54 31
+ 61   8033 33 38 0D
+ 62   8036 50 45 4E 54          DB      "PENTAGON 1024",13,13
+ 62   803A 41 47 4F 4E
+ 62   803E 20 31 30 32
+ 62   8042 34 0D 0D
+ 63   8045 54 52 2D 44          DB      "TR-DOS BOOT OK",13
+ 63   8049 4F 53 20 42
+ 63   804D 4F 4F 54 20
+ 63   8051 4F 4B 0D
+ 64   8054 46 49 58 45          DB      "FIXED RASTER PHASE",13
+ 64   8058 44 20 52 41
+ 64   805C 53 54 45 52
+ 64   8060 20 50 48 41
+ 64   8064 53 45 0D
+ 65   8067 42 4F 52 44          DB      "BORDER SPLIT SHOULD BE STABLE",13
+ 65   806B 45 52 20 53
+ 65   806F 50 4C 49 54
+ 65   8073 20 53 48 4F
+ 65   8077 55 4C 44 20
+ 65   807B 42 45 20 53
+ 65   807F 54 41 42 4C
+ 65   8083 45 0D
+ 66   8085 44 45 4C 41          DB      "DELAY: 276 X 26 T-STATES",13
+ 66   8089 59 3A 20 32
+ 66   808D 37 36 20 58
+ 66   8091 20 32 36 20
+ 66   8095 54 2D 53 54
+ 66   8099 41 54 45 53
+ 66   809D 0D
+ 67   809E 00                   DB      0
+ 68   809F
+ 69   809F              ; =========================================================================
+ 70   809F              ; TR-DOS BASIC autostart loader.
+ 71   809F              ; =========================================================================
+ 72   809F                      ORG     $B000
+ 73   B000              CLEAR       EQU     $FD
+ 74   B000              RANDOMIZE   EQU     $F9
+ 75   B000              USR         EQU     $C0
+ 76   B000              REM         EQU     $EA
+ 77   B000
+ 78   B000              basic_loader:
+ 79   B000 00 0A                DB      0,10
+ 80   B002 0D 00                DW      line10_len
+ 81   B004              line10:
+ 82   B004 FD 33 32 37          DB      CLEAR,"32767"
+ 82   B008 36 37
+ 83   B00A 0E 00 00 7F          DB      $0E,$00,$00,$7F,$FF,$00
+ 83   B00E FF 00
+ 84   B010 0D                   DB      $0D
+ 85   B011              line10_len EQU $-line10
+ 86   B011
+ 87   B011 00 14                DB      0,20
+ 88   B013 2A 00                DW      line20_len
+ 89   B015              line20:
+ 90   B015 F9 C0 31 35          DB      RANDOMIZE,USR,"15619"
+ 90   B019 36 31 39
+ 91   B01C 0E 00 00             DB      $0E,$00,$00
+ 92   B01F 03 3D                DW      15619
+ 93   B021 3A EA 3A             DB      $3A,REM,$3A
+ 94   B024 4C 4F 41 44          DB      "LOAD ",34,"P138MAIN",34," CODE 32768"
+ 94   B028 20 22 50 31
+ 94   B02C 33 38 4D 41
+ 94   B030 49 4E 22 20
+ 94   B034 43 4F 44 45
+ 94   B038 20 33 32 37
+ 94   B03C 36 38
+ 95   B03E 0D                   DB      $0D
+ 96   B03F              line20_len EQU $-line20
+ 97   B03F
+ 98   B03F 00 1E                DB      0,30
+ 99   B041 0D 00                DW      line30_len
+100   B043              line30:
+101   B043 F9 C0 33 32          DB      RANDOMIZE,USR,"32768"
+101   B047 37 36 38
+102   B04A 0E 00 00             DB      $0E,$00,$00
+103   B04D 00 80                DW      32768
+104   B04F 0D                   DB      $0D
+105   B050              line30_len EQU $-line30
+106   B050
+107   B050 80                   DB      $80
+108   B051              basic_loader_end:
+109   B051
+110   B051                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+p138.asm(111): error: Label not found: ProgramEnd
+p138.asm(111): error: zx.trdimage_add_file: length must be in 0001..FF00 range: SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+111   B051                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+112   B051
 # file closed: p138.asm
