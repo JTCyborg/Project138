@@ -1,9 +1,9 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 IM2 INTERRUPT TEST
+; PROJECT138 — PENTAGON 1024 RASTER POSITION TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; Toggles the border color from the IM 2 handler once per frame.
-; The main loop waits for each interrupt using HALT.
+; IM 2 resets the border to color 0 at each frame interrupt.
+; The main loop then emits four fixed border-color markers.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
@@ -38,7 +38,39 @@ InstallIM2:
 
 InterruptWait:
         HALT
+
+; Four fixed raster markers, spaced by approximately 16 scanlines.
+; The interrupt handler resets the border to color 0 once per frame.
+RasterSequence:
+        CALL    Delay16Lines
+        LD      A,1
+        OUT     ($FE),A
+
+        CALL    Delay16Lines
+        LD      A,2
+        OUT     ($FE),A
+
+        CALL    Delay16Lines
+        LD      A,3
+        OUT     ($FE),A
+
+        CALL    Delay16Lines
+        LD      A,4
+        OUT     ($FE),A
+
         JR      InterruptWait
+
+; Approx. 3567 T-states (about 16 Pentagon scanlines).
+; The CALL/RET and following OUT add their own execution time, so
+; the four visible bands are nominally, not exactly, 16 lines apart.
+Delay16Lines:
+        LD      BC,137
+Delay16Loop:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,Delay16Loop
+        RET
 
 StartupMessage:
         DB      13,13
@@ -56,9 +88,7 @@ StartupMessage:
         ORG     $8201
 InterruptHandler:
         PUSH    AF
-        LD      A,(BorderColor)
-        XOR     1
-        LD      (BorderColor),A
+        XOR     A
         OUT     ($FE),A
         POP     AF
         EI
