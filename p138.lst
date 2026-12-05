@@ -125,26 +125,26 @@
  124  80A4 01 FD 7F             LD      BC,32765
  125  80A7 3E 07                LD      A,7
  126  80A9 ED 79                OUT     (C),A
- 127  80AB 21 2E 9D             LD      HL,MCData32PatternB
- 128  80AE 11 00 D8             LD      DE,$D800
- 129  80B1 06 18                LD      B,24
- 130  80B3              Fill32PageB:
- 131  80B3 C5                   PUSH    BC
+ 127  80AB 11 00 D8             LD      DE,$D800
+ 128  80AE 06 18                LD      B,24
+ 129  80B0              Fill32PageB:
+ 130  80B0 C5                   PUSH    BC
+ 131  80B1 21 2E 9D             LD      HL,MCData32PatternB
  132  80B4 01 20 00             LD      BC,32
  133  80B7 ED B0                LDIR
  134  80B9 C1                   POP     BC
- 135  80BA 10 F7                DJNZ    Fill32PageB
+ 135  80BA 10 F4                DJNZ    Fill32PageB
  136  80BC
  137  80BC                      ; Fill all 24 attribute rows on screen 5.
- 138  80BC 21 0E 9D             LD      HL,MCData32PatternA
- 139  80BF 11 00 58             LD      DE,$5800
- 140  80C2 06 18                LD      B,24
- 141  80C4              Fill32PageA:
- 142  80C4 C5                   PUSH    BC
+ 138  80BC 11 00 58             LD      DE,$5800
+ 139  80BF 06 18                LD      B,24
+ 140  80C1              Fill32PageA:
+ 141  80C1 C5                   PUSH    BC
+ 142  80C2 21 0E 9D             LD      HL,MCData32PatternA
  143  80C5 01 20 00             LD      BC,32
  144  80C8 ED B0                LDIR
  145  80CA C1                   POP     BC
- 146  80CB 10 F7                DJNZ    Fill32PageA
+ 146  80CB 10 F4                DJNZ    Fill32PageA
  147  80CD
  148  80CD                      ; Start from screen 5; both pages remain mapped to bank 7 at C000.
  149  80CD 01 FD 7F             LD      BC,32765
