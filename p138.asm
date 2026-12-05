@@ -18,7 +18,7 @@
 
 DelayCount      EQU     $8100
 IM2Vector       EQU     $81FF
-MAX_DELAY       EQU     2600
+MAX_DELAY       EQU     2400
 
         ORG     $8000
 
@@ -39,7 +39,7 @@ PrintStartup:
         JR      PrintStartup
 
 InstallInterrupt:
-        LD      HL,0
+        LD      HL,1
         LD      (DelayCount),HL
 
         ; With I=$81 and interrupt bus byte FFh, IM 2 reads vector at 81FFh.
@@ -67,14 +67,14 @@ DelayLoop:
         LD      A,2
         OUT     ($FE),A
 
-        ; Increase delay by one iteration; wrap after MAX_DELAY.
+        ; Increase delay by one iteration; sweep 1..MAX_DELAY, then restart at 1.
         LD      HL,(DelayCount)
         INC     HL
         LD      DE,MAX_DELAY
         OR      A
         SBC     HL,DE
         JR      C,StoreDelay
-        LD      HL,0
+        LD      HL,1
 StoreDelay:
         LD      (DelayCount),HL
         JR      RasterWait
