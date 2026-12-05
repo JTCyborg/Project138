@@ -73,19 +73,24 @@ InstallIM2:
 
 InterruptWait:
         HALT
-        ; SPACE (keyboard row 7FFE, bit 0) advances to the 16-entry palette.
+        ; SPACE advances one stage. Wait for key release to avoid repeats.
         LD      BC,$7FFE
         IN      A,(C)
         BIT     0,A
         JR      NZ,InterruptWait
+WaitSpaceRelease:
+        LD      BC,$7FFE
+        IN      A,(C)
+        BIT     0,A
+        JR      Z,WaitSpaceRelease
+
         LD      A,(Mode16Flag)
         OR      A
-        JR      NZ,InterruptWait
+        JR      NZ,SwitchTo32Colours
+
+        ; Stage 2: 16 attribute entries (normal + BRIGHT).
         LD      A,1
         LD      (Mode16Flag),A
-
-        ; Rebuild the existing 96x32-byte raster stream in place.
-        ; Interrupts are paused only while the 3072-byte table is rewritten.
         DI
         LD      DE,MCData
         LD      B,96
@@ -99,13 +104,45 @@ Fill16ColourRows:
         EI
         JR      InterruptWait
 
+SwitchTo32Colours:
+        LD      A,(Mode32Flag)
+        OR      A
+        JR      NZ,InterruptWait
+        LD      A,1
+        LD      (Mode32Flag),A
+
+        ; Stage 3: 32 different pairs of colours across the two screen pages.
+        ; Each attribute row is emitted A,B,A,B because the raster engine
+        ; updates each hidden page twice before moving to the next row.
+        DI
+        LD      DE,MCData
+        LD      B,24
+Fill32ColourRows:
+        PUSH    BC
+        LD      HL,MCData32PatternA
+        LD      BC,32
+        LDIR
+        LD      HL,MCData32PatternB
+        LD      BC,32
+        LDIR
+        LD      HL,MCData32PatternA
+        LD      BC,32
+        LDIR
+        LD      HL,MCData32PatternB
+        LD      BC,32
+        LDIR
+        POP     BC
+        DJNZ    Fill32ColourRows
+        EI
+        JR      InterruptWait
+
 StartupMessage:
         DB      13,13
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
         DB      "8 COLOUR RASTER TEST",13
-        DB      "PRESS SPACE FOR 16 COLOURS",13
+        DB      "SPACE: 16, THEN 32 MIXED PAIRS",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -3902,6 +3939,8 @@ SavedSP:
         DW      0
 Mode16Flag:
         DB      0
+Mode32Flag:
+        DB      0
 
 ; Sixteen Spectrum attribute colour entries: normal 0-7, then bright 0-7.
 ; Each entry occupies two adjacent attribute cells (16 vertical bands).
@@ -3909,6 +3948,17 @@ Mode16Flag:
 MCData16Pattern:
         DB      0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7
         DB      64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71
+
+; 32 mixed colour pairs. Page A cycles through INK 0-7 four times;
+; page B holds each of INK 0-3 for eight columns. The ordered pairs
+; (A,B) are therefore all 8x4 = 32 distinct combinations.
+; Raster slots alternate the two pages, so these are /2 mixed samples.
+MCData32PatternA:
+        DB      0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7
+        DB      0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7
+MCData32PatternB:
+        DB      0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1
+        DB      2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3
 
 ; 96 raster slots are divided into four 24-slot test bands.
 ; Each 8-pixel column shows a colour pair across the alternating screens:
