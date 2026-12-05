@@ -1,22 +1,13 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 RASTER PHASE SWEEP
+; PROJECT138 — PENTAGON 1024 ULA BORDER OUTPUT TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; Each frame:
-;   - IM 2 handler resets the border to color 1;
-;   - mainline waits for the interrupt, delays by N * 26 T-states;
-;   - border changes to color 2;
-;   - N increases by one, sweeping the border transition through the frame.
-;
-; The delay is measured from the return of the IM 2 handler, not directly
-; from the electrical INT edge. The sweep is a visual calibration tool;
-; it does not yet write screen attributes.
+; Alternates border colors 1 and 2 using direct OUT ($FE),A writes.
+; No interrupt handler or raster synchronization is involved.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
         EMPTYTRD "p138.trd"
-
-IM2Vector       EQU     $81FF
 
         ORG     $8000
 
@@ -56,14 +47,15 @@ RedDelay:
         JR      NZ,RedDelay
         JR      BorderTest
 
+ProgramEnd:
+
 StartupMessage:
         DB      13,13
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "FIXED RASTER PHASE",13
-        DB      "BORDER SPLIT SHOULD BE STABLE",13
-        DB      "DELAY: 276 X 26 T-STATES",13
+        DB      "ULA BORDER OUTPUT TEST",13
+        DB      "COLORS 1 AND 2 ALTERNATE",13
         DB      0
 
 ; =========================================================================
