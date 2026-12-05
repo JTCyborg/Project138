@@ -1,13 +1,13 @@
 # file opened: p138.asm
   1   0000              ; =========================================================================
-  2   0000              ; PROJECT138 — PENTAGON 1024 PER-SCANLINE ATTRIBUTE TEST
+  2   0000              ; PROJECT138 — PENTAGON 1024 MC 2x8 ATTRIBUTE TEST
   3   0000              ; Target: ZX Spectrum Pentagon 1024.
   4   0000              ;
   5   0000              ; The first attribute cell is prepared as a solid INK block.
   6   0000              ; At each IM 2 interrupt its attribute is restored to blue (INK=1).
   7   0000              ; Around the top of the active display, the border changes to green.
-  8   0000              ; The first scanline is blue, followed by red, magenta, green, cyan, yellow,
-  9   0000              ; white and blue, with approximately one attribute change per raster line.
+  8   0000              ; The 8x8 cell is divided into four two-scanline bands: blue, red, magenta
+  9   0000              ; and green. Attribute changes are spaced by approximately 448 T-states.
  10   0000              ; This is a timing probe, not a full-screen multicolor yet.
  11   0000              ; =========================================================================
  12   0000
@@ -72,22 +72,21 @@
  65   8055 4F 53 20 42
  65   8059 4F 4F 54 20
  65   805D 4F 4B 0D
- 66   8060 50 45 52 2D          DB      "PER-SCANLINE ATTR TEST",13
- 66   8064 53 43 41 4E
- 66   8068 4C 49 4E 45
- 66   806C 20 41 54 54
- 66   8070 52 20 54 45
- 66   8074 53 54 0D
- 67   8077 38 20 43 4F          DB      "8 COLORS IN ONE CELL",13
- 67   807B 4C 4F 52 53
- 67   807F 20 49 4E 20
- 67   8083 4F 4E 45 20
- 67   8087 43 45 4C 4C
- 67   808B 0D
- 68   808C 00                   DB      0
- 69   808D
- 70   808D              ; IM 2 vector for I=$81 and interrupt bus byte FFh.
- 71   808D                      ORG     $81FF
+ 66   8060 4D 43 20 32          DB      "MC 2X8 ATTRIBUTE TEST",13
+ 66   8064 58 38 20 41
+ 66   8068 54 54 52 49
+ 66   806C 42 55 54 45
+ 66   8070 20 54 45 53
+ 66   8074 54 0D
+ 67   8076 34 20 42 41          DB      "4 BANDS IN ONE CELL",13
+ 67   807A 4E 44 53 20
+ 67   807E 49 4E 20 4F
+ 67   8082 4E 45 20 43
+ 67   8086 45 4C 4C 0D
+ 68   808A 00                   DB      0
+ 69   808B
+ 70   808B              ; IM 2 vector for I=$81 and interrupt bus byte FFh.
+ 71   808B                      ORG     $81FF
  72   81FF 01 82                DW      InterruptHandler
  73   8201
  74   8201                      ORG     $8201
@@ -115,160 +114,123 @@
  96   8216 3E 04                LD      A,4
  97   8218 D3 FE                OUT     ($FE),A
  98   821A
- 99   821A                      ; Move approximately one raster line into the active display.
-100   821A 01 08 00             LD      BC,8
-101   821D              RasterOffset:
-102   821D 0B                   DEC     BC
-103   821E 78                   LD      A,B
-104   821F B1                   OR      C
-105   8220 20 FB                JR      NZ,RasterOffset
-106   8222
-107   8222                      ; The first scanline was blue; the next scanline starts red.
-108   8222 3E 02                LD      A,2
-109   8224 32 00 58             LD      ($5800),A
-110   8227
-111   8227                      ; Change the attribute approximately once per 224-T raster line.
-112   8227                      ; 7 loop iterations (177 T) + setup (10 T) + four NOPs (16 T)
-113   8227                      ; + LD A,n (7 T) + LD (nn),A (13 T) = 223 T.
-114   8227
-115   8227 01 07 00             LD      BC,7
-116   822A              RasterLine3:
-117   822A 0B                   DEC     BC
-118   822B 78                   LD      A,B
-119   822C B1                   OR      C
-120   822D 20 FB                JR      NZ,RasterLine3
-121   822F 00                   NOP
-122   8230 00                   NOP
-123   8231 00                   NOP
-124   8232 00                   NOP
-125   8233 3E 03                LD      A,3              ; Magenta
-126   8235 32 00 58             LD      ($5800),A
-127   8238
-128   8238 01 07 00             LD      BC,7
-129   823B              RasterLine4:
-130   823B 0B                   DEC     BC
-131   823C 78                   LD      A,B
-132   823D B1                   OR      C
-133   823E 20 FB                JR      NZ,RasterLine4
-134   8240 00                   NOP
-135   8241 00                   NOP
-136   8242 00                   NOP
-137   8243 00                   NOP
-138   8244 3E 04                LD      A,4              ; Green
-139   8246 32 00 58             LD      ($5800),A
-140   8249
-141   8249 01 07 00             LD      BC,7
-142   824C              RasterLine5:
-143   824C 0B                   DEC     BC
-144   824D 78                   LD      A,B
-145   824E B1                   OR      C
-146   824F 20 FB                JR      NZ,RasterLine5
-147   8251 00                   NOP
-148   8252 00                   NOP
-149   8253 00                   NOP
-150   8254 00                   NOP
-151   8255 3E 05                LD      A,5              ; Cyan
-152   8257 32 00 58             LD      ($5800),A
-153   825A
-154   825A 01 07 00             LD      BC,7
-155   825D              RasterLine6:
-156   825D 0B                   DEC     BC
-157   825E 78                   LD      A,B
-158   825F B1                   OR      C
-159   8260 20 FB                JR      NZ,RasterLine6
-160   8262 00                   NOP
-161   8263 00                   NOP
-162   8264 00                   NOP
-163   8265 00                   NOP
-164   8266 3E 06                LD      A,6              ; Yellow
-165   8268 32 00 58             LD      ($5800),A
-166   826B
-167   826B 01 07 00             LD      BC,7
-168   826E              RasterLine7:
-169   826E 0B                   DEC     BC
-170   826F 78                   LD      A,B
-171   8270 B1                   OR      C
-172   8271 20 FB                JR      NZ,RasterLine7
-173   8273 00                   NOP
-174   8274 00                   NOP
-175   8275 00                   NOP
-176   8276 00                   NOP
-177   8277 3E 07                LD      A,7              ; White
-178   8279 32 00 58             LD      ($5800),A
-179   827C
-180   827C 01 07 00             LD      BC,7
-181   827F              RasterLine8:
-182   827F 0B                   DEC     BC
-183   8280 78                   LD      A,B
-184   8281 B1                   OR      C
-185   8282 20 FB                JR      NZ,RasterLine8
-186   8284 00                   NOP
-187   8285 00                   NOP
-188   8286 00                   NOP
-189   8287 00                   NOP
-190   8288 3E 01                LD      A,1              ; Blue
-191   828A 32 00 58             LD      ($5800),A
-192   828D
-193   828D E1                   POP     HL
-194   828E D1                   POP     DE
-195   828F C1                   POP     BC
-196   8290 F1                   POP     AF
-197   8291 FB                   EI
-198   8292 ED 4D                RETI
-199   8294
-200   8294              ProgramEnd:
-201   8294
-202   8294              ; =========================================================================
-203   8294              ; TR-DOS BASIC autostart loader.
-204   8294              ; Loads P138MAIN.C at 8000h and starts it.
-205   8294              ; Keep the disk filename exactly "boot.B" (uppercase extension).
-206   8294              ; =========================================================================
-207   8294                      ORG     $B000
-208   B000              CLEAR       EQU $FD
-209   B000              LOAD        EQU $EF
-210   B000              CODE        EQU $AF
-211   B000              REM         EQU $EA
-212   B000              RANDOMIZE   EQU $F9
-213   B000              USR         EQU $C0
-214   B000
-215   B000              basic_loader:
-216   B000 00 0A                DB      0,10
-217   B002 0D 00                DW      l10_len
-218   B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
-218   B008 36 37 0E 00
-218   B00C 00 7F FF 00
-218   B010 0D
-219   B011              l10_len EQU     $-l10
-220   B011
-221   B011 00 14                DB      0,20
-222   B013 2B 00                DW      l20_len
-223   B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
-223   B019 36 31 39 0E
-223   B01D 00 00
-224   B01F 03 3D                DW      15619
-225   B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
-225   B025 4C 4F 41 44
-225   B029 20 22 50 31
-225   B02D 33 38 4D 41
-225   B031 49 4E 22 20
-225   B035 43 4F 44 45
-225   B039 20 33 32 37
-225   B03D 36 38 0D
-226   B040              l20_len EQU     $-l20
-227   B040
-228   B040 00 1E                DB      0,30
-229   B042 0D 00                DW      l30_len
-230   B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
-230   B048 37 36 38 0E
-230   B04C 00 00
-231   B04E 00 80                DW      32768
-232   B050 0D                   DB      $0D
-233   B051              l30_len EQU     $-l30
-234   B051
-235   B051 80                   DB      $80
-236   B052              basic_loader_end:
-237   B052
-238   B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
-239   B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-240   B052
+ 99   821A                      ; Delay about two raster lines from the calibrated display marker.
+100   821A                      ; 15 loop iterations = 395 T, eight NOPs = 32 T,
+101   821A                      ; attribute load/store = 20 T: total 447 T.
+102   821A 01 0F 00             LD      BC,15
+103   821D              RasterOffset:
+104   821D 0B                   DEC     BC
+105   821E 78                   LD      A,B
+106   821F B1                   OR      C
+107   8220 20 FB                JR      NZ,RasterOffset
+108   8222 00                   NOP
+109   8223 00                   NOP
+110   8224 00                   NOP
+111   8225 00                   NOP
+112   8226 00                   NOP
+113   8227 00                   NOP
+114   8228 00                   NOP
+115   8229 00                   NOP
+116   822A
+117   822A                      ; First two scanlines remain blue; next two become red.
+118   822A 3E 02                LD      A,2
+119   822C 32 00 58             LD      ($5800),A
+120   822F
+121   822F                      ; MC 2x8: change color every two raster lines (~448 T).
+122   822F 01 0F 00             LD      BC,15
+123   8232              RasterBand3:
+124   8232 0B                   DEC     BC
+125   8233 78                   LD      A,B
+126   8234 B1                   OR      C
+127   8235 20 FB                JR      NZ,RasterBand3
+128   8237 00                   NOP
+129   8238 00                   NOP
+130   8239 00                   NOP
+131   823A 00                   NOP
+132   823B 00                   NOP
+133   823C 00                   NOP
+134   823D 00                   NOP
+135   823E 00                   NOP
+136   823F 3E 03                LD      A,3              ; Magenta
+137   8241 32 00 58             LD      ($5800),A
+138   8244
+139   8244 01 0F 00             LD      BC,15
+140   8247              RasterBand4:
+141   8247 0B                   DEC     BC
+142   8248 78                   LD      A,B
+143   8249 B1                   OR      C
+144   824A 20 FB                JR      NZ,RasterBand4
+145   824C 00                   NOP
+146   824D 00                   NOP
+147   824E 00                   NOP
+148   824F 00                   NOP
+149   8250 00                   NOP
+150   8251 00                   NOP
+151   8252 00                   NOP
+152   8253 00                   NOP
+153   8254 3E 04                LD      A,4              ; Green
+154   8256 32 00 58             LD      ($5800),A
+155   8259
+156   8259 E1                   POP     HL
+157   825A D1                   POP     DE
+158   825B C1                   POP     BC
+159   825C F1                   POP     AF
+160   825D FB                   EI
+161   825E ED 4D                RETI
+162   8260
+163   8260              ProgramEnd:
+164   8260
+165   8260              ; =========================================================================
+166   8260              ; TR-DOS BASIC autostart loader.
+167   8260              ; Loads P138MAIN.C at 8000h and starts it.
+168   8260              ; Keep the disk filename exactly "boot.B" (uppercase extension).
+169   8260              ; =========================================================================
+170   8260                      ORG     $B000
+171   B000              CLEAR       EQU $FD
+172   B000              LOAD        EQU $EF
+173   B000              CODE        EQU $AF
+174   B000              REM         EQU $EA
+175   B000              RANDOMIZE   EQU $F9
+176   B000              USR         EQU $C0
+177   B000
+178   B000              basic_loader:
+179   B000 00 0A                DB      0,10
+180   B002 0D 00                DW      l10_len
+181   B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
+181   B008 36 37 0E 00
+181   B00C 00 7F FF 00
+181   B010 0D
+182   B011              l10_len EQU     $-l10
+183   B011
+184   B011 00 14                DB      0,20
+185   B013 2B 00                DW      l20_len
+186   B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
+186   B019 36 31 39 0E
+186   B01D 00 00
+187   B01F 03 3D                DW      15619
+188   B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
+188   B025 4C 4F 41 44
+188   B029 20 22 50 31
+188   B02D 33 38 4D 41
+188   B031 49 4E 22 20
+188   B035 43 4F 44 45
+188   B039 20 33 32 37
+188   B03D 36 38 0D
+189   B040              l20_len EQU     $-l20
+190   B040
+191   B040 00 1E                DB      0,30
+192   B042 0D 00                DW      l30_len
+193   B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
+193   B048 37 36 38 0E
+193   B04C 00 00
+194   B04E 00 80                DW      32768
+195   B050 0D                   DB      $0D
+196   B051              l30_len EQU     $-l30
+197   B051
+198   B051 80                   DB      $80
+199   B052              basic_loader_end:
+200   B052
+201   B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+202   B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+203   B052
 # file closed: p138.asm
