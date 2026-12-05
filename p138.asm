@@ -104,8 +104,90 @@ RasterOffset:
         OR      C
         JR      NZ,RasterOffset
 
-        ; Change the first attribute cell from blue to red.
+        ; The first scanline was blue; the next scanline starts red.
         LD      A,2
+        LD      ($5800),A
+
+        ; Change the attribute approximately once per 224-T raster line.
+        ; 7 loop iterations (177 T) + setup (10 T) + four NOPs (16 T)
+        ; + LD A,n (7 T) + LD (nn),A (13 T) = 223 T.
+
+        LD      BC,7
+RasterLine3:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterLine3
+        NOP
+        NOP
+        NOP
+        NOP
+        LD      A,3              ; Magenta
+        LD      ($5800),A
+
+        LD      BC,7
+RasterLine4:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterLine4
+        NOP
+        NOP
+        NOP
+        NOP
+        LD      A,4              ; Green
+        LD      ($5800),A
+
+        LD      BC,7
+RasterLine5:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterLine5
+        NOP
+        NOP
+        NOP
+        NOP
+        LD      A,5              ; Cyan
+        LD      ($5800),A
+
+        LD      BC,7
+RasterLine6:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterLine6
+        NOP
+        NOP
+        NOP
+        NOP
+        LD      A,6              ; Yellow
+        LD      ($5800),A
+
+        LD      BC,7
+RasterLine7:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterLine7
+        NOP
+        NOP
+        NOP
+        NOP
+        LD      A,7              ; White
+        LD      ($5800),A
+
+        LD      BC,7
+RasterLine8:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterLine8
+        NOP
+        NOP
+        NOP
+        NOP
+        LD      A,1              ; Blue
         LD      ($5800),A
 
         POP     HL
