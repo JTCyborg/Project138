@@ -16,7 +16,6 @@ ProgramStart:
         LD      SP,$BFFF
 
         LD      A,0
-        LD      (BorderColor),A
         OUT     ($FE),A
 
         LD      HL,StartupMessage
@@ -77,8 +76,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "IM2 INTERRUPT TEST",13
-        DB      "BORDER TOGGLE AT 50 HZ",13
+        DB      "RASTER POSITION TEST",13
+        DB      "FOUR FIXED COLOR MARKERS",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -94,8 +93,6 @@ InterruptHandler:
         EI
         RETI
 
-BorderColor:
-        DB      0
 
 ProgramEnd:
 
