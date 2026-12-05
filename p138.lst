@@ -1,0 +1,117 @@
+# file opened: p138.asm
+ 1    0000              ; =========================================================================
+ 2    0000              ; PROJECT138 — PENTAGON 1024 STARTUP / RASTER TEST SKELETON
+ 3    0000              ; TR-DOS boot.B loads P138MAIN.C to 8000h and starts it.
+ 4    0000              ; Target: ZX Spectrum Pentagon 1024.
+ 5    0000              ; =========================================================================
+ 6    0000
+ 7    0000                      DEVICE  ZXSPECTRUM128
+ 8    0000                      EMPTYTRD "p138.trd"
+ 9    0000
+10    0000                      ORG     $8000
+11    8000
+12    8000              ProgramStart:
+13    8000 F3                   DI
+14    8001 31 FF BF             LD      SP,$BFFF
+15    8004
+16    8004                      ; A visible startup marker, without relying on Pentagon-specific ports.
+17    8004 3E 02                LD      A,2
+18    8006 D3 FE                OUT     ($FE),A
+19    8008
+20    8008 21 17 80             LD      HL,StartupMessage
+21    800B              PrintStartup:
+22    800B 7E                   LD      A,(HL)
+23    800C B7                   OR      A
+24    800D 28 04                JR      Z,StartupIdle
+25    800F D7                   RST     $10
+26    8010 23                   INC     HL
+27    8011 18 F8                JR      PrintStartup
+28    8013
+29    8013              StartupIdle:
+30    8013 FB                   EI
+31    8014 76                   HALT
+32    8015 18 FC                JR      StartupIdle
+33    8017
+34    8017              StartupMessage:
+35    8017 0D 0D                DB      13,13
+36    8019 50 52 4F 4A          DB      "PROJECT138",13
+36    801D 45 43 54 31
+36    8021 33 38 0D
+37    8024 50 45 4E 54          DB      "PENTAGON 1024",13,13
+37    8028 41 47 4F 4E
+37    802C 20 31 30 32
+37    8030 34 0D 0D
+38    8033 54 52 2D 44          DB      "TR-DOS BOOT OK",13
+38    8037 4F 53 20 42
+38    803B 4F 4F 54 20
+38    803F 4F 4B 0D
+39    8042 52 41 53 54          DB      "RASTER ENGINE: NOT STARTED",13
+39    8046 45 52 20 45
+39    804A 4E 47 49 4E
+39    804E 45 3A 20 4E
+39    8052 4F 54 20 53
+39    8056 54 41 52 54
+39    805A 45 44 0D
+40    805D 00                   DB      0
+41    805E
+42    805E              ProgramEnd:
+43    805E
+44    805E              ; =========================================================================
+45    805E              ; TR-DOS BASIC autostart loader.
+46    805E              ; boot.B is the TR-DOS type-B autostart file. It loads the separate
+47    805E              ; machine-code file and transfers control to 8000h.
+48    805E              ; =========================================================================
+49    805E                      ORG     $B000
+50    B000              CLEAR       EQU     $FD
+51    B000              LOAD        EQU     $EF
+52    B000              CODE        EQU     $AF
+53    B000              REM         EQU     $EA
+54    B000              RANDOMIZE   EQU     $F9
+55    B000              USR         EQU     $C0
+56    B000
+57    B000              basic_loader:
+58    B000 00 0A                DB      0,10
+59    B002 0D 00                DW      line10_len
+60    B004              line10:
+61    B004 FD 33 32 37          DB      CLEAR,"32767"
+61    B008 36 37
+62    B00A 0E 00 00 7F          DB      $0E,$00,$00,$7F,$FF,$00
+62    B00E FF 00
+63    B010 0D                   DB      $0D
+64    B011              line10_len EQU $-line10
+65    B011
+66    B011 00 14                DB      0,20
+67    B013 2A 00                DW      line20_len
+68    B015              line20:
+69    B015 F9 C0 31 35          DB      RANDOMIZE,USR,"15619"
+69    B019 36 31 39
+70    B01C 0E 00 00             DB      $0E,$00,$00
+71    B01F 03 3D                DW      15619
+72    B021 3A EA 3A             DB      $3A,REM,$3A
+73    B024 4C 4F 41 44          DB      "LOAD ",34,"P138MAIN",34," CODE 32768"
+73    B028 20 22 50 31
+73    B02C 33 38 4D 41
+73    B030 49 4E 22 20
+73    B034 43 4F 44 45
+73    B038 20 33 32 37
+73    B03C 36 38
+74    B03E 0D                   DB      $0D
+75    B03F              line20_len EQU $-line20
+76    B03F
+77    B03F 00 1E                DB      0,30
+78    B041 0D 00                DW      line30_len
+79    B043              line30:
+80    B043 F9 C0 33 32          DB      RANDOMIZE,USR,"32768"
+80    B047 37 36 38
+81    B04A 0E 00 00             DB      $0E,$00,$00
+82    B04D 00 80                DW      32768
+83    B04F 0D                   DB      $0D
+84    B050              line30_len EQU $-line30
+85    B050
+86    B050 80                   DB      $80
+87    B051              basic_loader_end:
+88    B051
+89    B051                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+90    B051                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+91    B051
+# file closed: p138.asm
