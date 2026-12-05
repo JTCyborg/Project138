@@ -38,24 +38,7 @@ InstallIM2:
 
 InterruptWait:
         HALT
-
-; Change to green once per frame after the calibrated delay.
-RasterSequence:
-        CALL    Delay16Lines
-        LD      A,4
-        OUT     ($FE),A
         JR      InterruptWait
-
-; Approx. 3567 T-states (about 16 Pentagon scanlines).
-; The CALL/RET and OUT instruction overhead are additional.
-Delay16Lines:
-        LD      BC,137
-Delay16Loop:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,Delay16Loop
-        RET
 
 StartupMessage:
         DB      13,13
@@ -73,8 +56,23 @@ StartupMessage:
         ORG     $8201
 InterruptHandler:
         PUSH    AF
+
+        ; Start the frame marker in purple.
         LD      A,3
         OUT     ($FE),A
+
+        ; Hold purple for approximately 16 Pentagon scanlines.
+        LD      BC,137
+PurpleDelay:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,PurpleDelay
+
+        ; Continue with green for the rest of the frame.
+        LD      A,4
+        OUT     ($FE),A
+
         POP     AF
         EI
         RETI
