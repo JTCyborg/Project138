@@ -56,13 +56,16 @@ StartupMessage:
         ORG     $8201
 InterruptHandler:
         PUSH    AF
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
 
         ; Start the frame marker in purple.
         LD      A,3
         OUT     ($FE),A
 
-        ; Hold purple for approximately 80 Pentagon scanlines (~17920 T-states).
-        LD      BC,686
+        ; Variable delay. One loop iteration is approximately 26 T-states.
+        LD      BC,(RasterDelay)
 PurpleDelay:
         DEC     BC
         LD      A,B
@@ -73,9 +76,27 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
+        ; Slowly sweep the boundary through a narrow range.
+        ; 686..749 iterations span about 7.4 scanlines.
+        LD      HL,(RasterDelay)
+        INC     HL
+        LD      DE,750
+        OR      A
+        SBC     HL,DE
+        JR      C,StoreRasterDelay
+        LD      HL,686
+StoreRasterDelay:
+        LD      (RasterDelay),HL
+
+        POP     HL
+        POP     DE
+        POP     BC
         POP     AF
         EI
         RETI
+
+RasterDelay:
+        DW      686
 
 
 ProgramEnd:
