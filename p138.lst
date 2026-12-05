@@ -22,7 +22,7 @@
  21   8004 3E 04                LD      A,4
  22   8006 D3 FE                OUT     ($FE),A
  23   8008
- 24   8008 21 40 80             LD      HL,StartupMessage
+ 24   8008 21 6A 80             LD      HL,StartupMessage
  25   800B              PrintStartup:
  26   800B 7E                   LD      A,(HL)
  27   800C B7                   OR      A
@@ -47,7 +47,7 @@
  46   8023 0D                   DEC     C
  47   8024 20 F5                JR      NZ,FillAttributeRow
  48   8026
- 49   8026                      ; Initialize all 32 attributes in the first character row to blue.
+ 49   8026                      ; Initialize the visible screen (bank 5) bitmap and attributes.
  50   8026 21 00 58             LD      HL,$5800
  51   8029 06 20                LD      B,32
  52   802B              FillAttributeAttrs:
@@ -55,240 +55,365 @@
  54   802D 23                   INC     HL
  55   802E 10 FB                DJNZ    FillAttributeAttrs
  56   8030
- 57   8030              InstallIM2:
- 58   8030 21 01 82             LD      HL,InterruptHandler
- 59   8033 22 FF 81             LD      ($81FF),HL
- 60   8036 3E 81                LD      A,$81
- 61   8038 ED 47                LD      I,A
- 62   803A ED 5E                IM      2
- 63   803C FB                   EI
- 64   803D
- 65   803D              InterruptWait:
- 66   803D 76                   HALT
- 67   803E 18 FD                JR      InterruptWait
- 68   8040
- 69   8040              StartupMessage:
- 70   8040 0D 0D                DB      13,13
- 71   8042 50 52 4F 4A          DB      "PROJECT138",13
- 71   8046 45 43 54 31
- 71   804A 33 38 0D
- 72   804D 50 45 4E 54          DB      "PENTAGON 1024",13,13
- 72   8051 41 47 4F 4E
- 72   8055 20 31 30 32
- 72   8059 34 0D 0D
- 73   805C 54 52 2D 44          DB      "TR-DOS BOOT OK",13
- 73   8060 4F 53 20 42
- 73   8064 4F 4F 54 20
- 73   8068 4F 4B 0D
- 74   806B 46 55 4C 4C          DB      "FULL-WIDTH MC 2X8 TEST",13
- 74   806F 2D 57 49 44
- 74   8073 54 48 20 4D
- 74   8077 43 20 32 58
- 74   807B 38 20 54 45
- 74   807F 53 54 0D
- 75   8082 32 35 36 20          DB      "256 PIXELS WIDE",13
- 75   8086 50 49 58 45
- 75   808A 4C 53 20 57
- 75   808E 49 44 45 0D
- 76   8092 00                   DB      0
- 77   8093
- 78   8093              ; IM 2 vector for I=$81 and interrupt bus byte FFh.
- 79   8093                      ORG     $81FF
- 80   81FF 01 82                DW      InterruptHandler
- 81   8201
- 82   8201                      ORG     $8201
- 83   8201              InterruptHandler:
- 84   8201 F5                   PUSH    AF
- 85   8202 C5                   PUSH    BC
- 86   8203 D5                   PUSH    DE
- 87   8204 E5                   PUSH    HL
- 88   8205
- 89   8205                      ; Preserve the interrupted stack, then write the 32 blue attributes
- 90   8205                      ; using 16 PUSH instructions. Each PUSH writes two adjacent cells.
- 91   8205 ED 73 99 82          LD      (SavedSP),SP
- 92   8209 3E 03                LD      A,3
- 93   820B D3 FE                OUT     ($FE),A
- 94   820D 31 20 58             LD      SP,$5820
- 95   8210 21 01 01             LD      HL,$0101
- 96   8213 E5                   PUSH    HL
- 97   8214 E5                   PUSH    HL
- 98   8215 E5                   PUSH    HL
- 99   8216 E5                   PUSH    HL
-100   8217 E5                   PUSH    HL
-101   8218 E5                   PUSH    HL
-102   8219 E5                   PUSH    HL
-103   821A E5                   PUSH    HL
-104   821B E5                   PUSH    HL
-105   821C E5                   PUSH    HL
-106   821D E5                   PUSH    HL
-107   821E E5                   PUSH    HL
-108   821F E5                   PUSH    HL
-109   8220 E5                   PUSH    HL
-110   8221 E5                   PUSH    HL
-111   8222 E5                   PUSH    HL
-112   8223 31 20 58             LD      SP,$5820
-113   8226
-114   8226                      ; Calibrated delay to the upper edge of the active display.
-115   8226 01 A6 02             LD      BC,678
-116   8229              PurpleDelay:
-117   8229 0B                   DEC     BC
-118   822A 78                   LD      A,B
-119   822B B1                   OR      C
-120   822C 20 FB                JR      NZ,PurpleDelay
-121   822E
-122   822E 3E 04                LD      A,4
-123   8230 D3 FE                OUT     ($FE),A
-124   8232
-125   8232                      ; Four T-states per NOP: retain the 16 T phase adjustment.
-126   8232 00                   NOP
-127   8233 00                   NOP
-128   8234 00                   NOP
-129   8235 00                   NOP
-130   8236
-131   8236                      ; Each colour block is 10 T (LD HL) + 176 T (16 PUSH) +
-132   8236                      ; 10 T (reset SP) = 196 T. The following 252 T delay makes
-133   8236                      ; the next block start exactly 448 T later (two raster lines).
-134   8236 21 02 02             LD      HL,$0202
-135   8239 E5                   PUSH    HL
-136   823A E5                   PUSH    HL
-137   823B E5                   PUSH    HL
-138   823C E5                   PUSH    HL
-139   823D E5                   PUSH    HL
-140   823E E5                   PUSH    HL
-141   823F E5                   PUSH    HL
-142   8240 E5                   PUSH    HL
-143   8241 E5                   PUSH    HL
-144   8242 E5                   PUSH    HL
-145   8243 E5                   PUSH    HL
-146   8244 E5                   PUSH    HL
-147   8245 E5                   PUSH    HL
-148   8246 E5                   PUSH    HL
-149   8247 E5                   PUSH    HL
-150   8248 E5                   PUSH    HL
-151   8249 31 20 58             LD      SP,$5820
-152   824C 01 09 00             LD      BC,9
-153   824F              RedToMagenta:
-154   824F 0B                   DEC     BC
-155   8250 78                   LD      A,B
-156   8251 B1                   OR      C
-157   8252 20 FB                JR      NZ,RedToMagenta
-158   8254 3A 99 82             LD      A,(SavedSP)      ; 13 T; delay block totals 252 T
-159   8257
-160   8257
-161   8257 21 03 03             LD      HL,$0303
-162   825A E5                   PUSH    HL
-163   825B E5                   PUSH    HL
-164   825C E5                   PUSH    HL
-165   825D E5                   PUSH    HL
-166   825E E5                   PUSH    HL
-167   825F E5                   PUSH    HL
-168   8260 E5                   PUSH    HL
-169   8261 E5                   PUSH    HL
-170   8262 E5                   PUSH    HL
-171   8263 E5                   PUSH    HL
-172   8264 E5                   PUSH    HL
-173   8265 E5                   PUSH    HL
-174   8266 E5                   PUSH    HL
-175   8267 E5                   PUSH    HL
-176   8268 E5                   PUSH    HL
-177   8269 E5                   PUSH    HL
-178   826A 31 20 58             LD      SP,$5820
-179   826D 01 09 00             LD      BC,9
-180   8270              MagentaToGreen:
-181   8270 0B                   DEC     BC
-182   8271 78                   LD      A,B
-183   8272 B1                   OR      C
-184   8273 20 FB                JR      NZ,MagentaToGreen
-185   8275 3A 99 82             LD      A,(SavedSP)      ; 13 T; delay block totals 252 T
-186   8278
-187   8278
-188   8278 21 04 04             LD      HL,$0404
-189   827B E5                   PUSH    HL
-190   827C E5                   PUSH    HL
-191   827D E5                   PUSH    HL
-192   827E E5                   PUSH    HL
-193   827F E5                   PUSH    HL
-194   8280 E5                   PUSH    HL
-195   8281 E5                   PUSH    HL
-196   8282 E5                   PUSH    HL
-197   8283 E5                   PUSH    HL
-198   8284 E5                   PUSH    HL
-199   8285 E5                   PUSH    HL
-200   8286 E5                   PUSH    HL
-201   8287 E5                   PUSH    HL
-202   8288 E5                   PUSH    HL
-203   8289 E5                   PUSH    HL
-204   828A E5                   PUSH    HL
-205   828B 31 20 58             LD      SP,$5820
-206   828E
-207   828E                      ; Restore the interrupted stack before popping saved registers.
-208   828E ED 7B 99 82          LD      SP,(SavedSP)
-209   8292
-210   8292              RasterTestDone:
-211   8292
-212   8292 E1                   POP     HL
-213   8293 D1                   POP     DE
-214   8294 C1                   POP     BC
-215   8295 F1                   POP     AF
-216   8296 FB                   EI
-217   8297 ED 4D                RETI
-218   8299
-219   8299              SavedSP:
-220   8299 00 00                DW      0
-221   829B
-222   829B              ProgramEnd:
-223   829B
-224   829B              ; =========================================================================
-225   829B              ; TR-DOS BASIC autostart loader.
-226   829B              ; Loads P138MAIN.C at 8000h and starts it.
-227   829B              ; Keep the disk filename exactly "boot.B" (uppercase extension).
-228   829B              ; =========================================================================
-229   829B                      ORG     $B000
-230   B000              CLEAR       EQU $FD
-231   B000              LOAD        EQU $EF
-232   B000              CODE        EQU $AF
-233   B000              REM         EQU $EA
-234   B000              RANDOMIZE   EQU $F9
-235   B000              USR         EQU $C0
-236   B000
-237   B000              basic_loader:
-238   B000 00 0A                DB      0,10
-239   B002 0D 00                DW      l10_len
-240   B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
-240   B008 36 37 0E 00
-240   B00C 00 7F FF 00
-240   B010 0D
-241   B011              l10_len EQU     $-l10
-242   B011
-243   B011 00 14                DB      0,20
-244   B013 2B 00                DW      l20_len
-245   B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
-245   B019 36 31 39 0E
-245   B01D 00 00
-246   B01F 03 3D                DW      15619
-247   B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
-247   B025 4C 4F 41 44
-247   B029 20 22 50 31
-247   B02D 33 38 4D 41
-247   B031 49 4E 22 20
-247   B035 43 4F 44 45
-247   B039 20 33 32 37
-247   B03D 36 38 0D
-248   B040              l20_len EQU     $-l20
-249   B040
-250   B040 00 1E                DB      0,30
-251   B042 0D 00                DW      l30_len
-252   B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
-252   B048 37 36 38 0E
-252   B04C 00 00
-253   B04E 00 80                DW      32768
-254   B050 0D                   DB      $0D
-255   B051              l30_len EQU     $-l30
-256   B051
-257   B051 80                   DB      $80
-258   B052              basic_loader_end:
-259   B052
-260   B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
-261   B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-262   B052
+ 57   8030                      ; Map RAM bank 7 at C000 and prepare the shadow screen bitmap.
+ 58   8030 01 FD 7F             LD      BC,32765
+ 59   8033 3E 07                LD      A,7
+ 60   8035 ED 79                OUT     (C),A
+ 61   8037 21 00 C0             LD      HL,$C000
+ 62   803A 11 E0 00             LD      DE,$00E0
+ 63   803D 0E 08                LD      C,8
+ 64   803F              FillShadowRow:
+ 65   803F 06 20                LD      B,32
+ 66   8041              FillShadowPixelRow:
+ 67   8041 36 FF                LD      (HL),$FF
+ 68   8043 23                   INC     HL
+ 69   8044 10 FB                DJNZ    FillShadowPixelRow
+ 70   8046 19                   ADD     HL,DE
+ 71   8047 0D                   DEC     C
+ 72   8048 20 F5                JR      NZ,FillShadowRow
+ 73   804A
+ 74   804A                      ; Initialize all 32 shadow-screen attributes to blue.
+ 75   804A 21 00 D8             LD      HL,$D800
+ 76   804D 06 20                LD      B,32
+ 77   804F              FillShadowAttrs:
+ 78   804F 36 01                LD      (HL),1
+ 79   8051 23                   INC     HL
+ 80   8052 10 FB                DJNZ    FillShadowAttrs
+ 81   8054
+ 82   8054                      ; Return to RAM bank 0 at C000 and select the normal screen.
+ 83   8054 01 FD 7F             LD      BC,32765
+ 84   8057 AF                   XOR     A
+ 85   8058 ED 79                OUT     (C),A
+ 86   805A
+ 87   805A              InstallIM2:
+ 88   805A 21 01 82             LD      HL,InterruptHandler
+ 89   805D 22 FF 81             LD      ($81FF),HL
+ 90   8060 3E 81                LD      A,$81
+ 91   8062 ED 47                LD      I,A
+ 92   8064 ED 5E                IM      2
+ 93   8066 FB                   EI
+ 94   8067
+ 95   8067              InterruptWait:
+ 96   8067 76                   HALT
+ 97   8068 18 FD                JR      InterruptWait
+ 98   806A
+ 99   806A              StartupMessage:
+100   806A 0D 0D                DB      13,13
+101   806C 50 52 4F 4A          DB      "PROJECT138",13
+101   8070 45 43 54 31
+101   8074 33 38 0D
+102   8077 50 45 4E 54          DB      "PENTAGON 1024",13,13
+102   807B 41 47 4F 4E
+102   807F 20 31 30 32
+102   8083 34 0D 0D
+103   8086 54 52 2D 44          DB      "TR-DOS BOOT OK",13
+103   808A 4F 53 20 42
+103   808E 4F 4F 54 20
+103   8092 4F 4B 0D
+104   8095 46 55 4C 4C          DB      "FULL-WIDTH MC 2X8 TEST",13
+104   8099 2D 57 49 44
+104   809D 54 48 20 4D
+104   80A1 43 20 32 58
+104   80A5 38 20 54 45
+104   80A9 53 54 0D
+105   80AC 32 35 36 20          DB      "256 PIXELS WIDE",13
+105   80B0 50 49 58 45
+105   80B4 4C 53 20 57
+105   80B8 49 44 45 0D
+106   80BC 00                   DB      0
+107   80BD
+108   80BD              ; IM 2 vector for I=$81 and interrupt bus byte FFh.
+109   80BD                      ORG     $81FF
+110   81FF 01 82                DW      InterruptHandler
+111   8201
+112   8201                      ORG     $8201
+113   8201              InterruptHandler:
+114   8201 F5                   PUSH    AF
+115   8202 C5                   PUSH    BC
+116   8203 D5                   PUSH    DE
+117   8204 E5                   PUSH    HL
+118   8205 ED 73 4A 83          LD      (SavedSP),SP
+119   8209
+120   8209                      ; Border marker, then position the POP-LD stream for the raster.
+121   8209 3E 03                LD      A,3
+122   820B D3 FE                OUT     ($FE),A
+123   820D 01 FD 7F             LD      BC,32765
+124   8210 16 1F                LD      D,31
+125   8212 1E 17                LD      E,23
+126   8214 31 4C 83             LD      SP,MCData
+127   8217
+128   8217                      ; Pentagon calibration: the former 206T setup is now 34T.
+129   8217                      ; 685 iterations compensate by approximately the same 172T.
+130   8217 21 AD 02             LD      HL,685
+131   821A              PurpleDelay:
+132   821A 2B                   DEC     HL
+133   821B 7C                   LD      A,H
+134   821C B5                   OR      L
+135   821D 20 FB                JR      NZ,PurpleDelay
+136   821F
+137   821F 3E 04                LD      A,4
+138   8221 D3 FE                OUT     ($FE),A
+139   8223
+140   8223                      ; Each 448T slot: page switch (12T), NOP (4T),
+141   8223                      ; sixteen POP/LD(nn),HL pairs (416T), four NOPs (16T).
+142   8223                      ; This updates all 32 attributes from left to right in one page.
+143   8223 ED 51                OUT     (C),D
+144   8225 00                   NOP
+145   8226 E1                   POP     HL
+146   8227 22 00 58             LD      ($5800),HL
+147   822A E1                   POP     HL
+148   822B 22 02 58             LD      ($5802),HL
+149   822E E1                   POP     HL
+150   822F 22 04 58             LD      ($5804),HL
+151   8232 E1                   POP     HL
+152   8233 22 06 58             LD      ($5806),HL
+153   8236 E1                   POP     HL
+154   8237 22 08 58             LD      ($5808),HL
+155   823A E1                   POP     HL
+156   823B 22 0A 58             LD      ($580A),HL
+157   823E E1                   POP     HL
+158   823F 22 0C 58             LD      ($580C),HL
+159   8242 E1                   POP     HL
+160   8243 22 0E 58             LD      ($580E),HL
+161   8246 E1                   POP     HL
+162   8247 22 10 58             LD      ($5810),HL
+163   824A E1                   POP     HL
+164   824B 22 12 58             LD      ($5812),HL
+165   824E E1                   POP     HL
+166   824F 22 14 58             LD      ($5814),HL
+167   8252 E1                   POP     HL
+168   8253 22 16 58             LD      ($5816),HL
+169   8256 E1                   POP     HL
+170   8257 22 18 58             LD      ($5818),HL
+171   825A E1                   POP     HL
+172   825B 22 1A 58             LD      ($581A),HL
+173   825E E1                   POP     HL
+174   825F 22 1C 58             LD      ($581C),HL
+175   8262 E1                   POP     HL
+176   8263 22 1E 58             LD      ($581E),HL
+177   8266 00                   NOP
+178   8267 00                   NOP
+179   8268 00                   NOP
+180   8269 00                   NOP
+181   826A
+182   826A ED 59                OUT     (C),E
+183   826C 00                   NOP
+184   826D E1                   POP     HL
+185   826E 22 00 D8             LD      ($D800),HL
+186   8271 E1                   POP     HL
+187   8272 22 02 D8             LD      ($D802),HL
+188   8275 E1                   POP     HL
+189   8276 22 04 D8             LD      ($D804),HL
+190   8279 E1                   POP     HL
+191   827A 22 06 D8             LD      ($D806),HL
+192   827D E1                   POP     HL
+193   827E 22 08 D8             LD      ($D808),HL
+194   8281 E1                   POP     HL
+195   8282 22 0A D8             LD      ($D80A),HL
+196   8285 E1                   POP     HL
+197   8286 22 0C D8             LD      ($D80C),HL
+198   8289 E1                   POP     HL
+199   828A 22 0E D8             LD      ($D80E),HL
+200   828D E1                   POP     HL
+201   828E 22 10 D8             LD      ($D810),HL
+202   8291 E1                   POP     HL
+203   8292 22 12 D8             LD      ($D812),HL
+204   8295 E1                   POP     HL
+205   8296 22 14 D8             LD      ($D814),HL
+206   8299 E1                   POP     HL
+207   829A 22 16 D8             LD      ($D816),HL
+208   829D E1                   POP     HL
+209   829E 22 18 D8             LD      ($D818),HL
+210   82A1 E1                   POP     HL
+211   82A2 22 1A D8             LD      ($D81A),HL
+212   82A5 E1                   POP     HL
+213   82A6 22 1C D8             LD      ($D81C),HL
+214   82A9 E1                   POP     HL
+215   82AA 22 1E D8             LD      ($D81E),HL
+216   82AD 00                   NOP
+217   82AE 00                   NOP
+218   82AF 00                   NOP
+219   82B0 00                   NOP
+220   82B1
+221   82B1 ED 51                OUT     (C),D
+222   82B3 00                   NOP
+223   82B4 E1                   POP     HL
+224   82B5 22 00 58             LD      ($5800),HL
+225   82B8 E1                   POP     HL
+226   82B9 22 02 58             LD      ($5802),HL
+227   82BC E1                   POP     HL
+228   82BD 22 04 58             LD      ($5804),HL
+229   82C0 E1                   POP     HL
+230   82C1 22 06 58             LD      ($5806),HL
+231   82C4 E1                   POP     HL
+232   82C5 22 08 58             LD      ($5808),HL
+233   82C8 E1                   POP     HL
+234   82C9 22 0A 58             LD      ($580A),HL
+235   82CC E1                   POP     HL
+236   82CD 22 0C 58             LD      ($580C),HL
+237   82D0 E1                   POP     HL
+238   82D1 22 0E 58             LD      ($580E),HL
+239   82D4 E1                   POP     HL
+240   82D5 22 10 58             LD      ($5810),HL
+241   82D8 E1                   POP     HL
+242   82D9 22 12 58             LD      ($5812),HL
+243   82DC E1                   POP     HL
+244   82DD 22 14 58             LD      ($5814),HL
+245   82E0 E1                   POP     HL
+246   82E1 22 16 58             LD      ($5816),HL
+247   82E4 E1                   POP     HL
+248   82E5 22 18 58             LD      ($5818),HL
+249   82E8 E1                   POP     HL
+250   82E9 22 1A 58             LD      ($581A),HL
+251   82EC E1                   POP     HL
+252   82ED 22 1C 58             LD      ($581C),HL
+253   82F0 E1                   POP     HL
+254   82F1 22 1E 58             LD      ($581E),HL
+255   82F4 00                   NOP
+256   82F5 00                   NOP
+257   82F6 00                   NOP
+258   82F7 00                   NOP
+259   82F8
+260   82F8 ED 59                OUT     (C),E
+261   82FA 00                   NOP
+262   82FB E1                   POP     HL
+263   82FC 22 00 D8             LD      ($D800),HL
+264   82FF E1                   POP     HL
+265   8300 22 02 D8             LD      ($D802),HL
+266   8303 E1                   POP     HL
+267   8304 22 04 D8             LD      ($D804),HL
+268   8307 E1                   POP     HL
+269   8308 22 06 D8             LD      ($D806),HL
+270   830B E1                   POP     HL
+271   830C 22 08 D8             LD      ($D808),HL
+272   830F E1                   POP     HL
+273   8310 22 0A D8             LD      ($D80A),HL
+274   8313 E1                   POP     HL
+275   8314 22 0C D8             LD      ($D80C),HL
+276   8317 E1                   POP     HL
+277   8318 22 0E D8             LD      ($D80E),HL
+278   831B E1                   POP     HL
+279   831C 22 10 D8             LD      ($D810),HL
+280   831F E1                   POP     HL
+281   8320 22 12 D8             LD      ($D812),HL
+282   8323 E1                   POP     HL
+283   8324 22 14 D8             LD      ($D814),HL
+284   8327 E1                   POP     HL
+285   8328 22 16 D8             LD      ($D816),HL
+286   832B E1                   POP     HL
+287   832C 22 18 D8             LD      ($D818),HL
+288   832F E1                   POP     HL
+289   8330 22 1A D8             LD      ($D81A),HL
+290   8333 E1                   POP     HL
+291   8334 22 1C D8             LD      ($D81C),HL
+292   8337 E1                   POP     HL
+293   8338 22 1E D8             LD      ($D81E),HL
+294   833B 00                   NOP
+295   833C 00                   NOP
+296   833D 00                   NOP
+297   833E 00                   NOP
+298   833F
+299   833F                      ; Restore the interrupted stack and registers.
+300   833F ED 7B 4A 83          LD      SP,(SavedSP)
+301   8343 E1                   POP     HL
+302   8344 D1                   POP     DE
+303   8345 C1                   POP     BC
+304   8346 F1                   POP     AF
+305   8347 FB                   EI
+306   8348 ED 4D                RETI
+307   834A
+308   834A              SavedSP:
+309   834A 00 00                DW      0
+310   834C
+311   834C              ; Four 448T raster slots, each carrying all 32 attributes (16 words).
+312   834C              ; Page 5 and page 7 alternate, producing two-scanline colour bands.
+313   834C              MCData:
+314   834C 02 02 02 02          DB      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+314   8350 02 02 02 02
+314   8354 02 02 02 02
+314   8358 02 02 02 02
+314   835C 02 02 02 02
+314   8360 02 02 02 02
+314   8364 02 02 02 02
+314   8368 02 02 02 02
+315   836C 03 03 03 03          DB      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+315   8370 03 03 03 03
+315   8374 03 03 03 03
+315   8378 03 03 03 03
+315   837C 03 03 03 03
+315   8380 03 03 03 03
+315   8384 03 03 03 03
+315   8388 03 03 03 03
+316   838C 04 04 04 04          DB      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+316   8390 04 04 04 04
+316   8394 04 04 04 04
+316   8398 04 04 04 04
+316   839C 04 04 04 04
+316   83A0 04 04 04 04
+316   83A4 04 04 04 04
+316   83A8 04 04 04 04
+317   83AC 01 01 01 01          DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+317   83B0 01 01 01 01
+317   83B4 01 01 01 01
+317   83B8 01 01 01 01
+317   83BC 01 01 01 01
+317   83C0 01 01 01 01
+317   83C4 01 01 01 01
+317   83C8 01 01 01 01
+318   83CC
+319   83CC              ProgramEnd:
+320   83CC
+321   83CC              ; =========================================================================
+322   83CC              ; TR-DOS BASIC autostart loader.
+323   83CC              ; Loads P138MAIN.C at 8000h and starts it.
+324   83CC              ; Keep the disk filename exactly "boot.B" (uppercase extension).
+325   83CC              ; =========================================================================
+326   83CC                      ORG     $B000
+327   B000              CLEAR       EQU $FD
+328   B000              LOAD        EQU $EF
+329   B000              CODE        EQU $AF
+330   B000              REM         EQU $EA
+331   B000              RANDOMIZE   EQU $F9
+332   B000              USR         EQU $C0
+333   B000
+334   B000              basic_loader:
+335   B000 00 0A                DB      0,10
+336   B002 0D 00                DW      l10_len
+337   B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
+337   B008 36 37 0E 00
+337   B00C 00 7F FF 00
+337   B010 0D
+338   B011              l10_len EQU     $-l10
+339   B011
+340   B011 00 14                DB      0,20
+341   B013 2B 00                DW      l20_len
+342   B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
+342   B019 36 31 39 0E
+342   B01D 00 00
+343   B01F 03 3D                DW      15619
+344   B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
+344   B025 4C 4F 41 44
+344   B029 20 22 50 31
+344   B02D 33 38 4D 41
+344   B031 49 4E 22 20
+344   B035 43 4F 44 45
+344   B039 20 33 32 37
+344   B03D 36 38 0D
+345   B040              l20_len EQU     $-l20
+346   B040
+347   B040 00 1E                DB      0,30
+348   B042 0D 00                DW      l30_len
+349   B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
+349   B048 37 36 38 0E
+349   B04C 00 00
+350   B04E 00 80                DW      32768
+351   B050 0D                   DB      $0D
+352   B051              l30_len EQU     $-l30
+353   B051
+354   B051 80                   DB      $80
+355   B052              basic_loader_end:
+356   B052
+357   B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+358   B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+359   B052
 # file closed: p138.asm
