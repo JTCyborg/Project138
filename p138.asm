@@ -1,13 +1,13 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 SINGLE-CELL MULTICOLOR TIMING TEST
+; PROJECT138 — PENTAGON 1024 PER-SCANLINE ATTRIBUTE TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
 ; The first attribute cell is prepared as a solid INK block.
 ; At each IM 2 interrupt its attribute is restored to blue (INK=1).
 ; Around the top of the active display, the border changes to green.
-; Approximately one raster line later the attribute changes to red (INK=2).
-; Expected result: the first scanline of the 8x8 cell is blue, the remaining
-; scanlines are red. This is a timing probe, not a full-screen multicolor yet.
+; The first scanline is blue, followed by red, magenta, green, cyan, yellow,
+; white and blue, with approximately one attribute change per raster line.
+; This is a timing probe, not a full-screen multicolor yet.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
@@ -63,8 +63,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "SINGLE-CELL MC TEST",13
-        DB      "BLUE THEN RED",13
+        DB      "PER-SCANLINE ATTR TEST",13
+        DB      "8 COLORS IN ONE CELL",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
