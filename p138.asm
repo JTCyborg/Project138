@@ -3954,8 +3954,8 @@ FrameMixInterrupt:
         XOR     1
         LD      (FramePage),A
         LD      BC,32765
-        LD      A,23
         OR      A
+        LD      A,23
         JR      Z,FrameMixSelect
         LD      A,31
 FrameMixSelect:
