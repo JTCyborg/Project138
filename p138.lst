@@ -19,7 +19,7 @@
  18   0000
  19   0000              DelayCount      EQU     $8100
  20   0000              IM2Vector       EQU     $81FF
- 21   0000              MAX_DELAY       EQU     2600
+ 21   0000              MAX_DELAY       EQU     2400
  22   0000
  23   0000                      ORG     $8000
  24   8000
@@ -40,7 +40,7 @@
  39   8011 18 F8                JR      PrintStartup
  40   8013
  41   8013              InstallInterrupt:
- 42   8013 21 00 00             LD      HL,0
+ 42   8013 21 01 00             LD      HL,1
  43   8016 22 00 81             LD      (DelayCount),HL
  44   8019
  45   8019                      ; With I=$81 and interrupt bus byte FFh, IM 2 reads vector at 81FFh.
@@ -68,14 +68,14 @@
  67   8030 3E 02                LD      A,2
  68   8032 D3 FE                OUT     ($FE),A
  69   8034
- 70   8034                      ; Increase delay by one iteration; wrap after MAX_DELAY.
+ 70   8034                      ; Increase delay by one iteration; sweep 1..MAX_DELAY, then restart at 1.
  71   8034 2A 00 81             LD      HL,(DelayCount)
  72   8037 23                   INC     HL
- 73   8038 11 28 0A             LD      DE,MAX_DELAY
+ 73   8038 11 60 09             LD      DE,MAX_DELAY
  74   803B B7                   OR      A
  75   803C ED 52                SBC     HL,DE
  76   803E 38 03                JR      C,StoreDelay
- 77   8040 21 00 00             LD      HL,0
+ 77   8040 21 01 00             LD      HL,1
  78   8043              StoreDelay:
  79   8043 22 00 81             LD      (DelayCount),HL
  80   8046 18 DE                JR      RasterWait
