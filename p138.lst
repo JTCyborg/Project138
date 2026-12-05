@@ -1,117 +1,175 @@
 # file opened: p138.asm
- 1    0000              ; =========================================================================
- 2    0000              ; PROJECT138 — PENTAGON 1024 STARTUP / RASTER TEST SKELETON
- 3    0000              ; TR-DOS boot.B loads P138MAIN.C to 8000h and starts it.
- 4    0000              ; Target: ZX Spectrum Pentagon 1024.
- 5    0000              ; =========================================================================
- 6    0000
- 7    0000                      DEVICE  ZXSPECTRUM128
- 8    0000                      EMPTYTRD "p138.trd"
- 9    0000
-10    0000                      ORG     $8000
-11    8000
-12    8000              ProgramStart:
-13    8000 F3                   DI
-14    8001 31 FF BF             LD      SP,$BFFF
-15    8004
-16    8004                      ; A visible startup marker, without relying on Pentagon-specific ports.
-17    8004 3E 02                LD      A,2
-18    8006 D3 FE                OUT     ($FE),A
-19    8008
-20    8008 21 17 80             LD      HL,StartupMessage
-21    800B              PrintStartup:
-22    800B 7E                   LD      A,(HL)
-23    800C B7                   OR      A
-24    800D 28 04                JR      Z,StartupIdle
-25    800F D7                   RST     $10
-26    8010 23                   INC     HL
-27    8011 18 F8                JR      PrintStartup
-28    8013
-29    8013              StartupIdle:
-30    8013 FB                   EI
-31    8014 76                   HALT
-32    8015 18 FC                JR      StartupIdle
-33    8017
-34    8017              StartupMessage:
-35    8017 0D 0D                DB      13,13
-36    8019 50 52 4F 4A          DB      "PROJECT138",13
-36    801D 45 43 54 31
-36    8021 33 38 0D
-37    8024 50 45 4E 54          DB      "PENTAGON 1024",13,13
-37    8028 41 47 4F 4E
-37    802C 20 31 30 32
-37    8030 34 0D 0D
-38    8033 54 52 2D 44          DB      "TR-DOS BOOT OK",13
-38    8037 4F 53 20 42
-38    803B 4F 4F 54 20
-38    803F 4F 4B 0D
-39    8042 52 41 53 54          DB      "RASTER ENGINE: NOT STARTED",13
-39    8046 45 52 20 45
-39    804A 4E 47 49 4E
-39    804E 45 3A 20 4E
-39    8052 4F 54 20 53
-39    8056 54 41 52 54
-39    805A 45 44 0D
-40    805D 00                   DB      0
-41    805E
-42    805E              ProgramEnd:
-43    805E
-44    805E              ; =========================================================================
-45    805E              ; TR-DOS BASIC autostart loader.
-46    805E              ; boot.B is the TR-DOS type-B autostart file. It loads the separate
-47    805E              ; machine-code file and transfers control to 8000h.
-48    805E              ; =========================================================================
-49    805E                      ORG     $B000
-50    B000              CLEAR       EQU     $FD
-51    B000              LOAD        EQU     $EF
-52    B000              CODE        EQU     $AF
-53    B000              REM         EQU     $EA
-54    B000              RANDOMIZE   EQU     $F9
-55    B000              USR         EQU     $C0
-56    B000
-57    B000              basic_loader:
-58    B000 00 0A                DB      0,10
-59    B002 0D 00                DW      line10_len
-60    B004              line10:
-61    B004 FD 33 32 37          DB      CLEAR,"32767"
-61    B008 36 37
-62    B00A 0E 00 00 7F          DB      $0E,$00,$00,$7F,$FF,$00
-62    B00E FF 00
-63    B010 0D                   DB      $0D
-64    B011              line10_len EQU $-line10
-65    B011
-66    B011 00 14                DB      0,20
-67    B013 2A 00                DW      line20_len
-68    B015              line20:
-69    B015 F9 C0 31 35          DB      RANDOMIZE,USR,"15619"
-69    B019 36 31 39
-70    B01C 0E 00 00             DB      $0E,$00,$00
-71    B01F 03 3D                DW      15619
-72    B021 3A EA 3A             DB      $3A,REM,$3A
-73    B024 4C 4F 41 44          DB      "LOAD ",34,"P138MAIN",34," CODE 32768"
-73    B028 20 22 50 31
-73    B02C 33 38 4D 41
-73    B030 49 4E 22 20
-73    B034 43 4F 44 45
-73    B038 20 33 32 37
-73    B03C 36 38
-74    B03E 0D                   DB      $0D
-75    B03F              line20_len EQU $-line20
-76    B03F
-77    B03F 00 1E                DB      0,30
-78    B041 0D 00                DW      line30_len
-79    B043              line30:
-80    B043 F9 C0 33 32          DB      RANDOMIZE,USR,"32768"
-80    B047 37 36 38
-81    B04A 0E 00 00             DB      $0E,$00,$00
-82    B04D 00 80                DW      32768
-83    B04F 0D                   DB      $0D
-84    B050              line30_len EQU $-line30
-85    B050
-86    B050 80                   DB      $80
-87    B051              basic_loader_end:
-88    B051
-89    B051                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
-90    B051                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-91    B051
+  1   0000              ; =========================================================================
+  2   0000              ; PROJECT138 — PENTAGON 1024 INTERRUPT / FRAME-PHASE TEST
+  3   0000              ; TR-DOS boot.B loads P138MAIN.C to 8000h and starts it.
+  4   0000              ; Target: ZX Spectrum Pentagon 1024.
+  5   0000              ;
+  6   0000              ; Test purpose:
+  7   0000              ;   - install a private IM 2 interrupt handler;
+  8   0000              ;   - count frame interrupts;
+  9   0000              ;   - change the border every 25 interrupts (nominally twice per second).
+ 10   0000              ;
+ 11   0000              ; IM 2 assumes the interrupt data bus supplies FFh, as on the conventional
+ 12   0000              ; Spectrum/Pentagon setup. This is an explicit hardware assumption to verify.
+ 13   0000              ; =========================================================================
+ 14   0000
+ 15   0000                      DEVICE  ZXSPECTRUM128
+ 16   0000                      EMPTYTRD "p138.trd"
+ 17   0000
+ 18   0000              FrameCounter    EQU     $8100
+ 19   0000              BorderColor     EQU     $8101
+ 20   0000              IM2Vector       EQU     $81FF
+ 21   0000
+ 22   0000                      ORG     $8000
+ 23   8000
+ 24   8000              ProgramStart:
+ 25   8000 F3                   DI
+ 26   8001 31 FF BF             LD      SP,$BFFF
+ 27   8004
+ 28   8004 3E 01                LD      A,1
+ 29   8006 D3 FE                OUT     ($FE),A
+ 30   8008 32 01 81             LD      (BorderColor),A
+ 31   800B
+ 32   800B 21 46 80             LD      HL,StartupMessage
+ 33   800E              PrintStartup:
+ 34   800E 7E                   LD      A,(HL)
+ 35   800F B7                   OR      A
+ 36   8010 28 04                JR      Z,InstallInterrupt
+ 37   8012 D7                   RST     $10
+ 38   8013 23                   INC     HL
+ 39   8014 18 F8                JR      PrintStartup
+ 40   8016
+ 41   8016              InstallInterrupt:
+ 42   8016 AF                   XOR     A
+ 43   8017 32 00 81             LD      (FrameCounter),A
+ 44   801A
+ 45   801A                      ; IM 2 vector for bus byte FFh is stored at I:FF and I:00+1.
+ 46   801A 21 01 82             LD      HL,InterruptHandler
+ 47   801D 22 FF 81             LD      (IM2Vector),HL
+ 48   8020 3E 81                LD      A,$81
+ 49   8022 ED 47                LD      I,A
+ 50   8024 ED 5E                IM      2
+ 51   8026
+ 52   8026 16 00                LD      D,0             ; last observed frame counter
+ 53   8028 1E 00                LD      E,0             ; frames in current border interval
+ 54   802A FB                   EI
+ 55   802B
+ 56   802B              WaitFrame:
+ 57   802B 3A 00 81             LD      A,(FrameCounter)
+ 58   802E BA                   CP      D
+ 59   802F 28 FA                JR      Z,WaitFrame
+ 60   8031 57                   LD      D,A
+ 61   8032
+ 62   8032 1C                   INC     E
+ 63   8033 7B                   LD      A,E
+ 64   8034 FE 19                CP      25
+ 65   8036 38 F3                JR      C,WaitFrame
+ 66   8038
+ 67   8038 1E 00                LD      E,0
+ 68   803A 3A 01 81             LD      A,(BorderColor)
+ 69   803D EE 01                XOR     1
+ 70   803F 32 01 81             LD      (BorderColor),A
+ 71   8042 D3 FE                OUT     ($FE),A
+ 72   8044 18 E5                JR      WaitFrame
+ 73   8046
+ 74   8046              StartupMessage:
+ 75   8046 0D 0D                DB      13,13
+ 76   8048 50 52 4F 4A          DB      "PROJECT138",13
+ 76   804C 45 43 54 31
+ 76   8050 33 38 0D
+ 77   8053 50 45 4E 54          DB      "PENTAGON 1024",13,13
+ 77   8057 41 47 4F 4E
+ 77   805B 20 31 30 32
+ 77   805F 34 0D 0D
+ 78   8062 54 52 2D 44          DB      "TR-DOS BOOT OK",13
+ 78   8066 4F 53 20 42
+ 78   806A 4F 4F 54 20
+ 78   806E 4F 4B 0D
+ 79   8071 52 41 53 54          DB      "RASTER INT TEST",13
+ 79   8075 45 52 20 49
+ 79   8079 4E 54 20 54
+ 79   807D 45 53 54 0D
+ 80   8081 42 4F 52 44          DB      "BORDER CHANGE: 2 HZ",13
+ 80   8085 45 52 20 43
+ 80   8089 48 41 4E 47
+ 80   808D 45 3A 20 32
+ 80   8091 20 48 5A 0D
+ 81   8095 49 4D 32 20          DB      "IM2 / 50 HZ FRAME COUNT",13
+ 81   8099 2F 20 35 30
+ 81   809D 20 48 5A 20
+ 81   80A1 46 52 41 4D
+ 81   80A5 45 20 43 4F
+ 81   80A9 55 4E 54 0D
+ 82   80AD 00                   DB      0
+ 83   80AE
+ 84   80AE              ; Reserve the IM 2 vector bytes at 81FFh/8200h in the loaded image.
+ 85   80AE                      ORG     $81FF
+ 86   81FF 00 00                DB      0,0
+ 87   8201
+ 88   8201                      ORG     $8201
+ 89   8201              InterruptHandler:
+ 90   8201 F5                   PUSH    AF
+ 91   8202 3A 00 81             LD      A,(FrameCounter)
+ 92   8205 3C                   INC     A
+ 93   8206 32 00 81             LD      (FrameCounter),A
+ 94   8209 F1                   POP     AF
+ 95   820A FB                   EI
+ 96   820B ED 4D                RETI
+ 97   820D
+ 98   820D              ProgramEnd:
+ 99   820D
+100   820D              ; =========================================================================
+101   820D              ; TR-DOS BASIC autostart loader.
+102   820D              ; =========================================================================
+103   820D                      ORG     $B000
+104   B000              CLEAR       EQU     $FD
+105   B000              RANDOMIZE   EQU     $F9
+106   B000              USR         EQU     $C0
+107   B000              REM         EQU     $EA
+108   B000
+109   B000              basic_loader:
+110   B000 00 0A                DB      0,10
+111   B002 0D 00                DW      line10_len
+112   B004              line10:
+113   B004 FD 33 32 37          DB      CLEAR,"32767"
+113   B008 36 37
+114   B00A 0E 00 00 7F          DB      $0E,$00,$00,$7F,$FF,$00
+114   B00E FF 00
+115   B010 0D                   DB      $0D
+116   B011              line10_len EQU $-line10
+117   B011
+118   B011 00 14                DB      0,20
+119   B013 2A 00                DW      line20_len
+120   B015              line20:
+121   B015 F9 C0 31 35          DB      RANDOMIZE,USR,"15619"
+121   B019 36 31 39
+122   B01C 0E 00 00             DB      $0E,$00,$00
+123   B01F 03 3D                DW      15619
+124   B021 3A EA 3A             DB      $3A,REM,$3A
+125   B024 4C 4F 41 44          DB      "LOAD ",34,"P138MAIN",34," CODE 32768"
+125   B028 20 22 50 31
+125   B02C 33 38 4D 41
+125   B030 49 4E 22 20
+125   B034 43 4F 44 45
+125   B038 20 33 32 37
+125   B03C 36 38
+126   B03E 0D                   DB      $0D
+127   B03F              line20_len EQU $-line20
+128   B03F
+129   B03F 00 1E                DB      0,30
+130   B041 0D 00                DW      line30_len
+131   B043              line30:
+132   B043 F9 C0 33 32          DB      RANDOMIZE,USR,"32768"
+132   B047 37 36 38
+133   B04A 0E 00 00             DB      $0E,$00,$00
+134   B04D 00 80                DW      32768
+135   B04F 0D                   DB      $0D
+136   B050              line30_len EQU $-line30
+137   B050
+138   B050 80                   DB      $80
+139   B051              basic_loader_end:
+140   B051
+141   B051                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+142   B051                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+143   B051
 # file closed: p138.asm
