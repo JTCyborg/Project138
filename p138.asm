@@ -1,12 +1,12 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 MC 2x8 FOUR-CELL TEST
+; PROJECT138 — PENTAGON 1024 FULL-WIDTH MC 2x8 TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; Four adjacent attribute cells are prepared as a solid 32x8 pixel block.
-; At each IM 2 interrupt all four attributes are restored to blue (INK=1).
+; All 32 attribute cells in the first character row cover a solid 256x8 block.
+; At each IM 2 interrupt all 32 attributes are restored to blue (INK=1).
 ; Around the top of the active display, the border changes to green.
-; The 32x8 pixel block is divided into four two-scanline bands: blue, red,
-; magenta and green. All four cells change together every 448 T-states.
+; The full 256x8 pixel row is divided into four two-scanline bands: blue,
+; red, magenta and green. All 32 cells change together on each band.
 ; This is a timing probe, not a full-screen multicolor yet.
 ; =========================================================================
 
@@ -31,27 +31,25 @@ PrintStartup:
         INC     HL
         JR      PrintStartup
 
-; Draw a solid 32x8 pixel block: four adjacent character cells.
-; The eight bitmap scanlines are separated by 100h in Spectrum layout.
+; Draw a solid 256x8 pixel block across the full Spectrum screen width.
+; Each bitmap scanline is 32 consecutive bytes; scanlines are 100h apart.
 PrepareAttributeCell:
         LD      HL,$4000
-        LD      DE,$00FC
-        LD      B,8
+        LD      DE,$00E0
+        LD      C,8
 FillAttributeRow:
+        LD      B,32
+FillPixelRow:
         LD      (HL),$FF
         INC     HL
-        LD      (HL),$FF
-        INC     HL
-        LD      (HL),$FF
-        INC     HL
-        LD      (HL),$FF
-        INC     HL
+        DJNZ    FillPixelRow
         ADD     HL,DE
-        DJNZ    FillAttributeRow
+        DEC     C
+        JR      NZ,FillAttributeRow
 
-        ; Initialize four adjacent attributes to blue (INK=1).
+        ; Initialize all 32 attributes in the first character row to blue.
         LD      HL,$5800
-        LD      B,4
+        LD      B,32
 FillAttributeAttrs:
         LD      (HL),1
         INC     HL
@@ -74,8 +72,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "MC 2X8 FOUR-CELL TEST",13
-        DB      "32 PIXELS WIDE",13
+        DB      "FULL-WIDTH MC 2X8 TEST",13
+        DB      "256 PIXELS WIDE",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -89,17 +87,22 @@ InterruptHandler:
         PUSH    DE
         PUSH    HL
 
-        ; Frame marker and restore all four attributes to blue.
+        ; Frame marker and restore all 32 attributes to blue.
         LD      A,3
         OUT     ($FE),A
-        LD      A,1
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
+        ; 32 blue attributes; this inline block takes 446 T-states.
+        LD      HL,$0101
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteBluePairs:
+        PUSH    HL
+        DJNZ    WriteBluePairs
+        LD      SP,(SavedSP)
 
-        ; Calibrated INT-to-display delay (686 iterations).
-        LD      BC,686
+        ; Compensate for the additional 387 T-states versus the former
+        ; four-cell reset: reduce the calibrated delay from 686 to 671.
+        LD      BC,671
 PurpleDelay:
         DEC     BC
         LD      A,B
@@ -110,64 +113,41 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; MC 2x8: each band update is calibrated to 448 T-states.
-        ; 14-loop delay = 359 T, LD BC = 10 T, five NOPs = 20 T,
-        ; LD A,n = 7 T, four absolute attribute writes = 52 T.
-        ; Total: 448 T per two raster lines.
+        ; MC 2x8 across all 32 columns. Each inline update is 446 T:
+        ; LD HL,nn = 10 T; stack write block = 436 T.
+        ; Target interval is 448 T (two Pentagon raster lines).
 
-        ; After two blue scanlines, switch the four cells to red.
-        LD      BC,14
-RasterOffset:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterOffset
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,2
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
+        ; After two blue scanlines, fill the row with red.
+        LD      HL,$0202
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteRedPairs:
+        PUSH    HL
+        DJNZ    WriteRedPairs
+        LD      SP,(SavedSP)
 
-        ; Two red scanlines, then magenta.
-        LD      BC,14
-RasterBand3:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterBand3
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,3
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
+        ; After two red scanlines, fill the row with magenta.
+        LD      HL,$0303
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteMagentaPairs:
+        PUSH    HL
+        DJNZ    WriteMagentaPairs
+        LD      SP,(SavedSP)
 
-        ; Two magenta scanlines, then green.
-        LD      BC,14
-RasterBand4:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterBand4
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,4
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
+        ; After two magenta scanlines, fill the row with green.
+        LD      HL,$0404
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteGreenPairs:
+        PUSH    HL
+        DJNZ    WriteGreenPairs
+        LD      SP,(SavedSP)
+
+RasterTestDone:
 
         POP     HL
         POP     DE
@@ -175,6 +155,9 @@ RasterBand4:
         POP     AF
         EI
         RETI
+
+SavedSP:
+        DW      0
 
 ProgramEnd:
 
