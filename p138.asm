@@ -127,11 +127,11 @@ InterruptHandler:
 
         ; Pentagon calibration: the former 206T setup is now 34T.
         ; 685 iterations compensate by approximately the same 172T.
-        LD      BC,685
+        LD      HL,685
 PurpleDelay:
-        DEC     BC
-        LD      A,B
-        OR      C
+        DEC     HL
+        LD      A,H
+        OR      L
         JR      NZ,PurpleDelay
 
         LD      A,4
