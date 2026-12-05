@@ -504,7 +504,7 @@ PurpleDelay16:
         DEC     HL
         LD      A,H
         OR      L
-        JR      NZ,PurpleDelay
+        JR      NZ,PurpleDelay16
 
         LD      A,4
         OUT     ($FE),A
