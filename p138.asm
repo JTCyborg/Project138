@@ -83,12 +83,13 @@ PurpleDelay:
         ADD     HL,DE
         LD      A,H
         CP      2
-        JR      NZ,StoreRasterDelay
+        JP      NZ,StoreRasterDelay
         LD      A,L
         CP      $EE             ; 750 decimal
-        JR      C,StoreRasterDelay
+        JP      C,StoreRasterDelay
         LD      HL,686
 
+StoreRasterDelay:
         LD      (RasterDelay),HL
 
         POP     HL
