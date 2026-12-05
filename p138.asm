@@ -90,12 +90,18 @@ InterruptHandler:
         ; Frame marker and restore all 32 attributes to blue.
         LD      A,3
         OUT     ($FE),A
+        ; 32 blue attributes; this inline block takes 446 T-states.
         LD      HL,$0101
-        CALL    WriteFullAttributeRow
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteBluePairs:
+        PUSH    HL
+        DJNZ    WriteBluePairs
+        LD      SP,(SavedSP)
 
-        ; The full-row write takes 446 T-states. Compensate for its
-        ; additional 387 T-states versus the former four-cell reset:
-        ; 686 - 15 iterations = 671.
+        ; Compensate for the additional 387 T-states versus the former
+        ; four-cell reset: reduce the calibrated delay from 686 to 671.
         LD      BC,671
 PurpleDelay:
         DEC     BC
@@ -107,36 +113,39 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; MC 2x8 across all 32 columns. Each full-row update is 446 T:
-        ; LD HL,nn = 10 T; WriteFullAttributeRow body = 436 T.
+        ; MC 2x8 across all 32 columns. Each inline update is 446 T:
+        ; LD HL,nn = 10 T; stack write block = 436 T.
         ; Target interval is 448 T (two Pentagon raster lines).
 
-        ; First two scanlines blue, then two red.
+        ; After two blue scanlines, fill the row with red.
         LD      HL,$0202
-        CALL    WriteFullAttributeRow
-
-        ; Two red scanlines, then magenta.
-        LD      HL,$0303
-        CALL    WriteFullAttributeRow
-
-        ; Two magenta scanlines, then green.
-        LD      HL,$0404
-        CALL    WriteFullAttributeRow
-
-        JR      RasterTestDone
-
-; Writes 32 copies of the byte in H/L across $5800-$581F.
-; PUSH stores two equal bytes per iteration. The temporary stack is
-; restored before returning to the interrupt handler.
-WriteFullAttributeRow:
         LD      (SavedSP),SP
         LD      SP,$5820
         LD      B,16
-WriteAttributePairs:
+WriteRedPairs:
         PUSH    HL
-        DJNZ    WriteAttributePairs
+        DJNZ    WriteRedPairs
         LD      SP,(SavedSP)
-        RET
+
+        ; After two red scanlines, fill the row with magenta.
+        LD      HL,$0303
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteMagentaPairs:
+        PUSH    HL
+        DJNZ    WriteMagentaPairs
+        LD      SP,(SavedSP)
+
+        ; After two magenta scanlines, fill the row with green.
+        LD      HL,$0404
+        LD      (SavedSP),SP
+        LD      SP,$5820
+        LD      B,16
+WriteGreenPairs:
+        PUSH    HL
+        DJNZ    WriteGreenPairs
+        LD      SP,(SavedSP)
 
 RasterTestDone:
 
@@ -146,6 +155,9 @@ RasterTestDone:
         POP     AF
         EI
         RETI
+
+SavedSP:
+        DW      0
 
 ProgramEnd:
 
