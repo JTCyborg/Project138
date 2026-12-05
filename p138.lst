@@ -82,7 +82,7 @@
  65   8207 D3 FE                OUT     ($FE),A
  66   8209
  67   8209                      ; Variable delay. One loop iteration is approximately 26 T-states.
- 68   8209 ED 4B 2F 82          LD      BC,(RasterDelay)
+ 68   8209 ED 4B 32 82          LD      BC,(RasterDelay)
  69   820D              PurpleDelay:
  70   820D 0B                   DEC     BC
  71   820E 78                   LD      A,B
@@ -93,83 +93,84 @@
  76   8212 3E 04                LD      A,4
  77   8214 D3 FE                OUT     ($FE),A
  78   8216
- 79   8216                      ; Slowly sweep the boundary through a narrow range.
+ 79   8216                      ; Sweep the boundary visibly: advance by 8 loop counts per frame.
  80   8216                      ; 686..749 iterations span about 7.4 scanlines.
- 81   8216 2A 2F 82             LD      HL,(RasterDelay)
- 82   8219 23                   INC     HL
- 83   821A 11 EE 02             LD      DE,750
- 84   821D B7                   OR      A
- 85   821E ED 52                SBC     HL,DE
- 86   8220 38 03                JR      C,StoreRasterDelay
- 87   8222 21 AE 02             LD      HL,686
- 88   8225              StoreRasterDelay:
- 89   8225 22 2F 82             LD      (RasterDelay),HL
- 90   8228
- 91   8228 E1                   POP     HL
- 92   8229 D1                   POP     DE
- 93   822A C1                   POP     BC
- 94   822B F1                   POP     AF
- 95   822C FB                   EI
- 96   822D ED 4D                RETI
- 97   822F
- 98   822F              RasterDelay:
- 99   822F AE 02                DW      686
-100   8231
-101   8231
-102   8231              ProgramEnd:
-103   8231
-104   8231              ; =========================================================================
-105   8231              ; TR-DOS BASIC autostart loader.
-106   8231              ; Loads P138MAIN.C at 8000h and starts it.
-107   8231              ; Keep the disk filename exactly "boot.B" (uppercase extension).
-108   8231              ; =========================================================================
-109   8231                      ORG     $B000
-110   B000              CLEAR       EQU $FD
-111   B000              LOAD        EQU $EF
-112   B000              CODE        EQU $AF
-113   B000              REM         EQU $EA
-114   B000              RANDOMIZE   EQU $F9
-115   B000              USR         EQU $C0
-116   B000
-117   B000              basic_loader:
-118   B000 00 0A                DB      0,10
-119   B002 0D 00                DW      l10_len
-120   B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
-120   B008 36 37 0E 00
-120   B00C 00 7F FF 00
-120   B010 0D
-121   B011              l10_len EQU     $-l10
-122   B011
-123   B011 00 14                DB      0,20
-124   B013 2B 00                DW      l20_len
-125   B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
-125   B019 36 31 39 0E
-125   B01D 00 00
-126   B01F 03 3D                DW      15619
-127   B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
-127   B025 4C 4F 41 44
-127   B029 20 22 50 31
-127   B02D 33 38 4D 41
-127   B031 49 4E 22 20
-127   B035 43 4F 44 45
-127   B039 20 33 32 37
-127   B03D 36 38 0D
-128   B040              l20_len EQU     $-l20
-129   B040
-130   B040 00 1E                DB      0,30
-131   B042 0D 00                DW      l30_len
-132   B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
-132   B048 37 36 38 0E
-132   B04C 00 00
-133   B04E 00 80                DW      32768
-134   B050 0D                   DB      $0D
-135   B051              l30_len EQU     $-l30
-136   B051
-137   B051 80                   DB      $80
-138   B052              basic_loader_end:
-139   B052
-140   B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
-141   B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-142   B052
-143   B052              1454
+ 81   8216 2A 32 82             LD      HL,(RasterDelay)
+ 82   8219 11 08 00             LD      DE,8
+ 83   821C 19                   ADD     HL,DE
+ 84   821D 11 EE 02             LD      DE,750
+ 85   8220 B7                   OR      A
+ 86   8221 ED 52                SBC     HL,DE
+ 87   8223 38 03                JR      C,StoreRasterDelay
+ 88   8225 21 AE 02             LD      HL,686
+ 89   8228              StoreRasterDelay:
+ 90   8228 22 32 82             LD      (RasterDelay),HL
+ 91   822B
+ 92   822B E1                   POP     HL
+ 93   822C D1                   POP     DE
+ 94   822D C1                   POP     BC
+ 95   822E F1                   POP     AF
+ 96   822F FB                   EI
+ 97   8230 ED 4D                RETI
+ 98   8232
+ 99   8232              RasterDelay:
+100   8232 AE 02                DW      686
+101   8234
+102   8234
+103   8234              ProgramEnd:
+104   8234
+105   8234              ; =========================================================================
+106   8234              ; TR-DOS BASIC autostart loader.
+107   8234              ; Loads P138MAIN.C at 8000h and starts it.
+108   8234              ; Keep the disk filename exactly "boot.B" (uppercase extension).
+109   8234              ; =========================================================================
+110   8234                      ORG     $B000
+111   B000              CLEAR       EQU $FD
+112   B000              LOAD        EQU $EF
+113   B000              CODE        EQU $AF
+114   B000              REM         EQU $EA
+115   B000              RANDOMIZE   EQU $F9
+116   B000              USR         EQU $C0
+117   B000
+118   B000              basic_loader:
+119   B000 00 0A                DB      0,10
+120   B002 0D 00                DW      l10_len
+121   B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
+121   B008 36 37 0E 00
+121   B00C 00 7F FF 00
+121   B010 0D
+122   B011              l10_len EQU     $-l10
+123   B011
+124   B011 00 14                DB      0,20
+125   B013 2B 00                DW      l20_len
+126   B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
+126   B019 36 31 39 0E
+126   B01D 00 00
+127   B01F 03 3D                DW      15619
+128   B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
+128   B025 4C 4F 41 44
+128   B029 20 22 50 31
+128   B02D 33 38 4D 41
+128   B031 49 4E 22 20
+128   B035 43 4F 44 45
+128   B039 20 33 32 37
+128   B03D 36 38 0D
+129   B040              l20_len EQU     $-l20
+130   B040
+131   B040 00 1E                DB      0,30
+132   B042 0D 00                DW      l30_len
+133   B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
+133   B048 37 36 38 0E
+133   B04C 00 00
+134   B04E 00 80                DW      32768
+135   B050 0D                   DB      $0D
+136   B051              l30_len EQU     $-l30
+137   B051
+138   B051 80                   DB      $80
+139   B052              basic_loader_end:
+140   B052
+141   B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+142   B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+143   B052
+144   B052              1454
 # file closed: p138.asm
