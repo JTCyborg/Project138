@@ -88,6 +88,32 @@ StartupMessage:
         DW      InterruptHandler
 
         ORG     $8201
+InterruptHandler:
+        PUSH    AF
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        LD      (SavedSP),SP
+
+        ; Start raster synchronisation and prepare the POP-LD stream.
+        LD      A,3
+        OUT     ($FE),A
+        LD      BC,32765
+        LD      D,31
+        LD      E,23
+        LD      SP,MCData
+
+        ; Pentagon upper-border calibration; preserve BC for port 7FFD.
+        LD      HL,685
+PurpleDelay:
+        DEC     HL
+        LD      A,H
+        OR      L
+        JR      NZ,PurpleDelay
+
+        LD      A,4
+        OUT     ($FE),A
+
         ; 96 slots x 448 T-states = 192 raster lines.
         ; Each slot switches the displayed page and updates its 32 attributes.
         OUT     (C),D
