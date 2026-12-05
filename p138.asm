@@ -5,8 +5,8 @@
 ; The first attribute cell is prepared as a solid INK block.
 ; At each IM 2 interrupt its attribute is restored to blue (INK=1).
 ; Around the top of the active display, the border changes to green.
-; The first scanline is blue, followed by red, magenta, green, cyan, yellow,
-; white and blue, with approximately one attribute change per raster line.
+; The 8x8 cell is divided into four two-scanline bands: blue, red, magenta
+; and green. Attribute changes are spaced by approximately 448 T-states.
 ; This is a timing probe, not a full-screen multicolor yet.
 ; =========================================================================
 
@@ -63,8 +63,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "PER-SCANLINE ATTR TEST",13
-        DB      "8 COLORS IN ONE CELL",13
+        DB      "MC 2X8 ATTRIBUTE TEST",13
+        DB      "4 BANDS IN ONE CELL",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
