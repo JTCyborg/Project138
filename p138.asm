@@ -162,8 +162,8 @@ Fill32PageA:
         JP      InterruptWait
 
 ; Fill a 256x192 4x4 checker in Spectrum's non-linear bitmap layout.
-; Each scanline starts with F0h or 0Fh according to its 4-line band.
-; Alternate the byte pattern horizontally to make 4-pixel checker cells.
+; The line table changes the vertical phase every four scanlines.
+; CPL changes the horizontal phase after each 8-pixel bitmap byte.
 FillCheckerBitmap:
         PUSH    IX
         PUSH    IY
@@ -186,6 +186,7 @@ FillCheckerLine:
 FillCheckerByte:
         LD      (HL),A
         INC     HL
+        CPL
         DJNZ    FillCheckerByte
         POP     BC
         DJNZ    FillCheckerLine
@@ -4017,7 +4018,7 @@ MCData16Pattern:
 ; Page B uses a different INK/PAPER pairing of those same 16 colours.
 ; Two full attribute tables for one shared checker-pattern bitmap.
 ; Each page uses all eight normal and all eight BRIGHT colours as INK/PAPER.
-; Page B advances PAPER by two colours while retaining the same 16-colour set.
+; Page B advances PAPER by one colour while retaining the same 16-colour set.
 ; The bitmap is $AA, so every cell visibly uses both attribute colours.
 MCData32PatternA:
         DB      8,17,26,35,44,53,62,7
