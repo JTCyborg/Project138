@@ -128,14 +128,26 @@ FillTop16Slots:
         POP     BC
         DJNZ    FillTop16Slots
 
-        LD      B,48
-FillBottom16Slots:
+        ; Lower half: D,E,D,E. Screen 5 keeps test-2 attributes;
+        ; screen 7 gets the rotated attributes. Repeat each pair of slots
+        ; so both pages retain their own attributes for the full character row.
+        LD      B,24
+FillBottom16Rows:
         PUSH    BC
+        LD      HL,MCData16Pattern
+        LD      BC,32
+        LDIR
+        LD      HL,MCData16PatternBottom
+        LD      BC,32
+        LDIR
+        LD      HL,MCData16Pattern
+        LD      BC,32
+        LDIR
         LD      HL,MCData16PatternBottom
         LD      BC,32
         LDIR
         POP     BC
-        DJNZ    FillBottom16Slots
+        DJNZ    FillBottom16Rows
 
         ; Keep the original solid bitmap from test 2 on both pages.
         ; $FF selects INK, so the 16 palette entries remain clearly visible.
