@@ -76,17 +76,19 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Sweep the boundary visibly: advance by 8 loop counts per frame.
-        ; 686..749 iterations span about 7.4 scanlines.
+        ; Advance by 8 counts. Keep the incremented value intact
+        ; unless it reaches the upper limit (750).
         LD      HL,(RasterDelay)
         LD      DE,8
         ADD     HL,DE
-        LD      DE,750
-        OR      A
-        SBC     HL,DE
+        LD      A,H
+        CP      2
+        JR      NZ,StoreRasterDelay
+        LD      A,L
+        CP      $EE             ; 750 decimal
         JR      C,StoreRasterDelay
         LD      HL,686
-StoreRasterDelay:
+
         LD      (RasterDelay),HL
 
         POP     HL
