@@ -4,9 +4,8 @@
 ;
 ; All 32 attribute cells in the first character row cover a solid 256x8 block.
 ; At each IM 2 interrupt all 32 attributes are restored to blue (INK=1).
-; Around the top of the active display, the border changes to green.
-; The full 256x8 pixel row is divided into four two-scanline bands: blue,
-; red, magenta and green. All 32 cells change together on each band.
+; The full-width update order is left-to-right to match ULA display fetch order.
+; This timing probe tests whether the transition becomes more orderly.
 ; This is a timing probe, not a full-screen multicolor yet.
 ; =========================================================================
 
@@ -90,15 +89,47 @@ InterruptHandler:
         ; Frame marker and restore all 32 attributes to blue.
         LD      A,3
         OUT     ($FE),A
-        ; 32 blue attributes; this inline block takes 446 T-states.
-        LD      HL,$0101
-        LD      (SavedSP),SP
-        LD      SP,$5820
-        LD      B,16
-WriteBluePairs:
-        PUSH    HL
-        DJNZ    WriteBluePairs
-        LD      SP,(SavedSP)
+        ; Write attributes in display order: left column to right column.
+        ; 32 absolute stores take 416 T; six NOPs make the block 447 T.
+        LD      A,1
+        LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
+        LD      ($5804),A
+        LD      ($5805),A
+        LD      ($5806),A
+        LD      ($5807),A
+        LD      ($5808),A
+        LD      ($5809),A
+        LD      ($580A),A
+        LD      ($580B),A
+        LD      ($580C),A
+        LD      ($580D),A
+        LD      ($580E),A
+        LD      ($580F),A
+        LD      ($5810),A
+        LD      ($5811),A
+        LD      ($5812),A
+        LD      ($5813),A
+        LD      ($5814),A
+        LD      ($5815),A
+        LD      ($5816),A
+        LD      ($5817),A
+        LD      ($5818),A
+        LD      ($5819),A
+        LD      ($581A),A
+        LD      ($581B),A
+        LD      ($581C),A
+        LD      ($581D),A
+        LD      ($581E),A
+        LD      ($581F),A
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
 
         ; Compensate for the additional 387 T-states versus the former
         ; four-cell reset: reduce the calibrated delay from 686 to 671.
@@ -113,39 +144,126 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; MC 2x8 across all 32 columns. Each inline update is 446 T:
-        ; LD HL,nn = 10 T; stack write block = 436 T.
-        ; Target interval is 448 T (two Pentagon raster lines).
+        ; MC 2x8 full-width direction test. Each update writes columns 0..31,
+        ; matching the left-to-right display order. 32 stores = 416 T;
+        ; six NOPs give a 447 T interval, close to two 224-T raster lines.
 
         ; After two blue scanlines, fill the row with red.
-        LD      HL,$0202
-        LD      (SavedSP),SP
-        LD      SP,$5820
-        LD      B,16
-WriteRedPairs:
-        PUSH    HL
-        DJNZ    WriteRedPairs
-        LD      SP,(SavedSP)
+        LD      A,2
+        LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
+        LD      ($5804),A
+        LD      ($5805),A
+        LD      ($5806),A
+        LD      ($5807),A
+        LD      ($5808),A
+        LD      ($5809),A
+        LD      ($580A),A
+        LD      ($580B),A
+        LD      ($580C),A
+        LD      ($580D),A
+        LD      ($580E),A
+        LD      ($580F),A
+        LD      ($5810),A
+        LD      ($5811),A
+        LD      ($5812),A
+        LD      ($5813),A
+        LD      ($5814),A
+        LD      ($5815),A
+        LD      ($5816),A
+        LD      ($5817),A
+        LD      ($5818),A
+        LD      ($5819),A
+        LD      ($581A),A
+        LD      ($581B),A
+        LD      ($581C),A
+        LD      ($581D),A
+        LD      ($581E),A
+        LD      ($581F),A
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
 
         ; After two red scanlines, fill the row with magenta.
-        LD      HL,$0303
-        LD      (SavedSP),SP
-        LD      SP,$5820
-        LD      B,16
-WriteMagentaPairs:
-        PUSH    HL
-        DJNZ    WriteMagentaPairs
-        LD      SP,(SavedSP)
+        LD      A,3
+        LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
+        LD      ($5804),A
+        LD      ($5805),A
+        LD      ($5806),A
+        LD      ($5807),A
+        LD      ($5808),A
+        LD      ($5809),A
+        LD      ($580A),A
+        LD      ($580B),A
+        LD      ($580C),A
+        LD      ($580D),A
+        LD      ($580E),A
+        LD      ($580F),A
+        LD      ($5810),A
+        LD      ($5811),A
+        LD      ($5812),A
+        LD      ($5813),A
+        LD      ($5814),A
+        LD      ($5815),A
+        LD      ($5816),A
+        LD      ($5817),A
+        LD      ($5818),A
+        LD      ($5819),A
+        LD      ($581A),A
+        LD      ($581B),A
+        LD      ($581C),A
+        LD      ($581D),A
+        LD      ($581E),A
+        LD      ($581F),A
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
 
         ; After two magenta scanlines, fill the row with green.
-        LD      HL,$0404
-        LD      (SavedSP),SP
-        LD      SP,$5820
-        LD      B,16
-WriteGreenPairs:
-        PUSH    HL
-        DJNZ    WriteGreenPairs
-        LD      SP,(SavedSP)
+        LD      A,4
+        LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
+        LD      ($5804),A
+        LD      ($5805),A
+        LD      ($5806),A
+        LD      ($5807),A
+        LD      ($5808),A
+        LD      ($5809),A
+        LD      ($580A),A
+        LD      ($580B),A
+        LD      ($580C),A
+        LD      ($580D),A
+        LD      ($580E),A
+        LD      ($580F),A
+        LD      ($5810),A
+        LD      ($5811),A
+        LD      ($5812),A
+        LD      ($5813),A
+        LD      ($5814),A
+        LD      ($5815),A
+        LD      ($5816),A
+        LD      ($5817),A
+        LD      ($5818),A
+        LD      ($5819),A
+        LD      ($581A),A
+        LD      ($581B),A
+        LD      ($581C),A
+        LD      ($581D),A
+        LD      ($581E),A
+        LD      ($581F),A
 
 RasterTestDone:
 
@@ -155,9 +273,6 @@ RasterTestDone:
         POP     AF
         EI
         RETI
-
-SavedSP:
-        DW      0
 
 ProgramEnd:
 
