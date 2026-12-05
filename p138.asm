@@ -61,8 +61,8 @@ InterruptHandler:
         LD      A,3
         OUT     ($FE),A
 
-        ; Hold purple for approximately 16 Pentagon scanlines.
-        LD      BC,137
+        ; Hold purple for approximately 80 Pentagon scanlines (~17920 T-states).
+        LD      BC,686
 PurpleDelay:
         DEC     BC
         LD      A,B
