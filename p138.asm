@@ -27,6 +27,7 @@ ProgramStart:
 
         LD      A,1
         OUT     ($FE),A
+        LD      (BorderColor),A
 
         LD      HL,StartupMessage
 PrintStartup:
@@ -40,7 +41,6 @@ PrintStartup:
 InstallInterrupt:
         XOR     A
         LD      (FrameCounter),A
-        LD      (BorderColor),A
 
         ; IM 2 vector for bus byte FFh is stored at I:FF and I:00+1.
         LD      HL,InterruptHandler
