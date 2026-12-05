@@ -1,23 +1,24 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 INTERRUPT / FRAME-PHASE TEST
-; TR-DOS boot.B loads P138MAIN.C to 8000h and starts it.
+; PROJECT138 — PENTAGON 1024 RASTER PHASE SWEEP
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; Test purpose:
-;   - install a private IM 2 interrupt handler;
-;   - count frame interrupts;
-;   - change the border every 25 interrupts (nominally twice per second).
+; Each frame:
+;   - IM 2 handler resets the border to color 1;
+;   - mainline waits for the interrupt, delays by N * 26 T-states;
+;   - border changes to color 2;
+;   - N increases by one, sweeping the border transition through the frame.
 ;
-; IM 2 assumes the interrupt data bus supplies FFh, as on the conventional
-; Spectrum/Pentagon setup. This is an explicit hardware assumption to verify.
+; The delay is measured from the return of the IM 2 handler, not directly
+; from the electrical INT edge. The sweep is a visual calibration tool;
+; it does not yet write screen attributes.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
         EMPTYTRD "p138.trd"
 
-FrameCounter    EQU     $8100
-BorderColor     EQU     $8101
+DelayCount      EQU     $8100
 IM2Vector       EQU     $81FF
+MAX_DELAY       EQU     2600
 
         ORG     $8000
 
@@ -27,7 +28,6 @@ ProgramStart:
 
         LD      A,1
         OUT     ($FE),A
-        LD      (BorderColor),A
 
         LD      HL,StartupMessage
 PrintStartup:
@@ -39,58 +39,65 @@ PrintStartup:
         JR      PrintStartup
 
 InstallInterrupt:
-        XOR     A
-        LD      (FrameCounter),A
+        LD      HL,0
+        LD      (DelayCount),HL
 
-        ; IM 2 vector for bus byte FFh is stored at I:FF and I:00+1.
+        ; With I=$81 and interrupt bus byte FFh, IM 2 reads vector at 81FFh.
         LD      HL,InterruptHandler
         LD      (IM2Vector),HL
         LD      A,$81
         LD      I,A
         IM      2
-
-        LD      D,0             ; last observed frame counter
-        LD      E,0             ; frames in current border interval
         EI
 
-WaitFrame:
-        LD      A,(FrameCounter)
-        CP      D
-        JR      Z,WaitFrame
-        LD      D,A
+RasterWait:
+        HALT
 
-        INC     E
-        LD      A,E
-        CP      25
-        JR      C,WaitFrame
+        ; DEC BC / LD A,B / OR C / JR NZ = 26 T-states per iteration
+        ; (last iteration is 5 T-states shorter).
+        LD      BC,(DelayCount)
+DelayLoop:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,DelayLoop
 
-        LD      E,0
-        LD      A,(BorderColor)
-        XOR     1
-        LD      (BorderColor),A
+        ; Marker color: the horizontal transition in the border is the
+        ; measured raster phase for the current delay value.
+        LD      A,2
         OUT     ($FE),A
-        JR      WaitFrame
+
+        ; Increase delay by one iteration; wrap after MAX_DELAY.
+        LD      HL,(DelayCount)
+        INC     HL
+        LD      DE,MAX_DELAY
+        OR      A
+        SBC     HL,DE
+        JR      C,StoreDelay
+        LD      HL,0
+StoreDelay:
+        LD      (DelayCount),HL
+        JR      RasterWait
 
 StartupMessage:
         DB      13,13
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "RASTER INT TEST",13
-        DB      "BORDER CHANGE: 2 HZ",13
-        DB      "IM2 / 50 HZ FRAME COUNT",13
+        DB      "RASTER PHASE SWEEP",13
+        DB      "BORDER 1 -> 2 EACH FRAME",13
+        DB      "DELAY STEP: 26 T-STATES",13
         DB      0
 
-; Reserve the IM 2 vector bytes at 81FFh/8200h in the loaded image.
+        ; IM 2 vector occupies 81FFh-8200h.
         ORG     $81FF
-        DB      0,0
+        DW      InterruptHandler
 
         ORG     $8201
 InterruptHandler:
         PUSH    AF
-        LD      A,(FrameCounter)
-        INC     A
-        LD      (FrameCounter),A
+        LD      A,1
+        OUT     ($FE),A
         POP     AF
         EI
         RETI
