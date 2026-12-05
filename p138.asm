@@ -196,10 +196,14 @@ StartupMessage:
 
         ORG     $8201
 InterruptHandler:
+        PUSH    AF
         LD      A,(Mode32Flag)
         OR      A
-        JP      Z,InterruptHandler16
-
+        JR      NZ,InterruptHandlerStage3
+        POP     AF
+        JP      InterruptHandler16
+InterruptHandlerStage3:
+        POP     AF
         PUSH    AF
         PUSH    BC
         PUSH    DE
