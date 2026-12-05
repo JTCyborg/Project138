@@ -16,9 +16,7 @@
         DEVICE  ZXSPECTRUM128
         EMPTYTRD "p138.trd"
 
-DelayCount      EQU     $8100
 IM2Vector       EQU     $81FF
-MAX_DELAY       EQU     2400
 
         ORG     $8000
 
@@ -39,9 +37,6 @@ PrintStartup:
         JR      PrintStartup
 
 InstallInterrupt:
-        LD      HL,1
-        LD      (DelayCount),HL
-
         ; With I=$81 and interrupt bus byte FFh, IM 2 reads vector at 81FFh.
         LD      HL,InterruptHandler
         LD      (IM2Vector),HL
@@ -53,30 +48,17 @@ InstallInterrupt:
 RasterWait:
         HALT
 
-        ; DEC BC / LD A,B / OR C / JR NZ = 26 T-states per iteration
-        ; (last iteration is 5 T-states shorter).
-        LD      BC,(DelayCount)
+        ; Fixed phase: approximately 32 scanlines after the INT handler.
+        ; 276 * 26 = 7176 T-states, plus loop setup and OUT overhead.
+        LD      BC,276
 DelayLoop:
         DEC     BC
         LD      A,B
         OR      C
         JR      NZ,DelayLoop
 
-        ; Marker color: the horizontal transition in the border is the
-        ; measured raster phase for the current delay value.
         LD      A,2
         OUT     ($FE),A
-
-        ; Increase delay by one iteration; sweep 1..MAX_DELAY, then restart at 1.
-        LD      HL,(DelayCount)
-        INC     HL
-        LD      DE,MAX_DELAY
-        OR      A
-        SBC     HL,DE
-        JR      C,StoreDelay
-        LD      HL,1
-StoreDelay:
-        LD      (DelayCount),HL
         JR      RasterWait
 
 StartupMessage:
@@ -84,9 +66,9 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "RASTER PHASE SWEEP",13
-        DB      "BORDER 1 -> 2 EACH FRAME",13
-        DB      "DELAY STEP: 26 T-STATES",13
+        DB      "FIXED RASTER PHASE",13
+        DB      "BORDER SPLIT SHOULD BE STABLE",13
+        DB      "DELAY: 276 X 26 T-STATES",13
         DB      0
 
         ; IM 2 vector occupies 81FFh-8200h.
