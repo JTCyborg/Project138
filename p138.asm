@@ -24,42 +24,37 @@ ProgramStart:
         DI
         LD      SP,$BFFF
 
-        LD      A,1
-        OUT     ($FE),A
-
         LD      HL,StartupMessage
 PrintStartup:
         LD      A,(HL)
         OR      A
-        JR      Z,InstallInterrupt
+        JR      Z,BorderTest
         RST     $10
         INC     HL
         JR      PrintStartup
 
-InstallInterrupt:
-        ; With I=$81 and interrupt bus byte FFh, IM 2 reads vector at 81FFh.
-        LD      HL,InterruptHandler
-        LD      (IM2Vector),HL
-        LD      A,$81
-        LD      I,A
-        IM      2
-        EI
-
-RasterWait:
-        HALT
-
-        ; Fixed phase: approximately 32 scanlines after the INT handler.
-        ; 276 * 26 = 7176 T-states, plus loop setup and OUT overhead.
-        LD      BC,276
-DelayLoop:
+; Standalone ULA border output test. No interrupts and no HALT.
+; Each color is held for roughly three frames.
+BorderTest:
+BorderBlue:
+        LD      A,1
+        OUT     ($FE),A
+        LD      BC,$2000
+BlueDelay:
         DEC     BC
         LD      A,B
         OR      C
-        JR      NZ,DelayLoop
+        JR      NZ,BlueDelay
 
         LD      A,2
         OUT     ($FE),A
-        JR      RasterWait
+        LD      BC,$2000
+RedDelay:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RedDelay
+        JR      BorderTest
 
 StartupMessage:
         DB      13,13
@@ -70,21 +65,6 @@ StartupMessage:
         DB      "BORDER SPLIT SHOULD BE STABLE",13
         DB      "DELAY: 276 X 26 T-STATES",13
         DB      0
-
-        ; IM 2 vector occupies 81FFh-8200h.
-        ORG     $81FF
-        DW      InterruptHandler
-
-        ORG     $8201
-InterruptHandler:
-        PUSH    AF
-        LD      A,1
-        OUT     ($FE),A
-        POP     AF
-        EI
-        RETI
-
-ProgramEnd:
 
 ; =========================================================================
 ; TR-DOS BASIC autostart loader.
