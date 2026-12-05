@@ -526,8 +526,7 @@
  504  836C 2B                   DEC     HL
  505  836D 7C                   LD      A,H
  506  836E B5                   OR      L
-p138.asm(507): error: [JR] Target out of range (-338)
- 507  836F 20 00                JR      NZ,PurpleDelay
+ 507  836F 20 FB                JR      NZ,PurpleDelay16
  508  8371
  509  8371 3E 04                LD      A,4
  510  8373 D3 FE                OUT     ($FE),A
