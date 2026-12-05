@@ -1,12 +1,12 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 MC 2x8 ATTRIBUTE TEST
+; PROJECT138 — PENTAGON 1024 MC 2x8 FOUR-CELL TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; The first attribute cell is prepared as a solid INK block.
-; At each IM 2 interrupt its attribute is restored to blue (INK=1).
+; Four adjacent attribute cells are prepared as a solid 32x8 pixel block.
+; At each IM 2 interrupt all four attributes are restored to blue (INK=1).
 ; Around the top of the active display, the border changes to green.
-; The 8x8 cell is divided into four two-scanline bands: blue, red, magenta
-; and green. Attribute changes are spaced by approximately 448 T-states.
+; The 32x8 pixel block is divided into four two-scanline bands: blue, red,
+; magenta and green. All four cells change together every 448 T-states.
 ; This is a timing probe, not a full-screen multicolor yet.
 ; =========================================================================
 
@@ -31,20 +31,31 @@ PrintStartup:
         INC     HL
         JR      PrintStartup
 
-; Make the first 8x8 pixel cell solid INK.
-; Spectrum bitmap scanlines for character row zero are 100h apart.
+; Draw a solid 32x8 pixel block: four adjacent character cells.
+; The eight bitmap scanlines are separated by 100h in Spectrum layout.
 PrepareAttributeCell:
         LD      HL,$4000
-        LD      DE,$0100
+        LD      DE,$00FC
         LD      B,8
-FillAttributeCell:
+FillAttributeRow:
         LD      (HL),$FF
+        INC     HL
+        LD      (HL),$FF
+        INC     HL
+        LD      (HL),$FF
+        INC     HL
+        LD      (HL),$FF
+        INC     HL
         ADD     HL,DE
-        DJNZ    FillAttributeCell
+        DJNZ    FillAttributeRow
 
-        ; INK=1 (blue), PAPER=0 (black), normal brightness.
-        LD      A,1
-        LD      ($5800),A
+        ; Initialize four adjacent attributes to blue (INK=1).
+        LD      HL,$5800
+        LD      B,4
+FillAttributeAttrs:
+        LD      (HL),1
+        INC     HL
+        DJNZ    FillAttributeAttrs
 
 InstallIM2:
         LD      HL,InterruptHandler
@@ -63,8 +74,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "MC 2X8 ATTRIBUTE TEST",13
-        DB      "4 BANDS IN ONE CELL",13
+        DB      "MC 2X8 FOUR-CELL TEST",13
+        DB      "32 PIXELS WIDE",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -78,13 +89,16 @@ InterruptHandler:
         PUSH    DE
         PUSH    HL
 
-        ; Frame marker and restore the original attribute before active video.
+        ; Frame marker and restore all four attributes to blue.
         LD      A,3
         OUT     ($FE),A
         LD      A,1
         LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
 
-        ; Calibrated INT-to-top-of-display delay (686 iterations).
+        ; Calibrated INT-to-display delay (686 iterations).
         LD      BC,686
 PurpleDelay:
         DEC     BC
@@ -96,10 +110,13 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Delay about two raster lines from the calibrated display marker.
-        ; 15 loop iterations = 395 T, eight NOPs = 32 T,
-        ; attribute load/store = 20 T: total 447 T.
-        LD      BC,15
+        ; MC 2x8: each band update is calibrated to 448 T-states.
+        ; 14-loop delay = 359 T, LD BC = 10 T, five NOPs = 20 T,
+        ; LD A,n = 7 T, four absolute attribute writes = 52 T.
+        ; Total: 448 T per two raster lines.
+
+        ; After two blue scanlines, switch the four cells to red.
+        LD      BC,14
 RasterOffset:
         DEC     BC
         LD      A,B
@@ -110,16 +127,14 @@ RasterOffset:
         NOP
         NOP
         NOP
-        NOP
-        NOP
-        NOP
-
-        ; First two scanlines remain blue; next two become red.
         LD      A,2
         LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
 
-        ; MC 2x8: change color every two raster lines (~448 T).
-        LD      BC,15
+        ; Two red scanlines, then magenta.
+        LD      BC,14
 RasterBand3:
         DEC     BC
         LD      A,B
@@ -130,13 +145,14 @@ RasterBand3:
         NOP
         NOP
         NOP
-        NOP
-        NOP
-        NOP
-        LD      A,3              ; Magenta
+        LD      A,3
         LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
 
-        LD      BC,15
+        ; Two magenta scanlines, then green.
+        LD      BC,14
 RasterBand4:
         DEC     BC
         LD      A,B
@@ -147,11 +163,11 @@ RasterBand4:
         NOP
         NOP
         NOP
-        NOP
-        NOP
-        NOP
-        LD      A,4              ; Green
+        LD      A,4
         LD      ($5800),A
+        LD      ($5801),A
+        LD      ($5802),A
+        LD      ($5803),A
 
         POP     HL
         POP     DE
