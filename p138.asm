@@ -1,5 +1,5 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 PER-SCANLINE ATTRIBUTE TEST
+; PROJECT138 — PENTAGON 1024 MC 2x8 ATTRIBUTE TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
 ; The first attribute cell is prepared as a solid INK block.
@@ -96,28 +96,39 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Move approximately one raster line into the active display.
-        LD      BC,8
+        ; Delay about two raster lines from the calibrated display marker.
+        ; 15 loop iterations = 395 T, eight NOPs = 32 T,
+        ; attribute load/store = 20 T: total 447 T.
+        LD      BC,15
 RasterOffset:
         DEC     BC
         LD      A,B
         OR      C
         JR      NZ,RasterOffset
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
 
-        ; The first scanline was blue; the next scanline starts red.
+        ; First two scanlines remain blue; next two become red.
         LD      A,2
         LD      ($5800),A
 
-        ; Change the attribute approximately once per 224-T raster line.
-        ; 7 loop iterations (177 T) + setup (10 T) + four NOPs (16 T)
-        ; + LD A,n (7 T) + LD (nn),A (13 T) = 223 T.
-
-        LD      BC,7
-RasterLine3:
+        ; MC 2x8: change color every two raster lines (~448 T).
+        LD      BC,15
+RasterBand3:
         DEC     BC
         LD      A,B
         OR      C
-        JR      NZ,RasterLine3
+        JR      NZ,RasterBand3
+        NOP
+        NOP
+        NOP
+        NOP
         NOP
         NOP
         NOP
@@ -125,69 +136,21 @@ RasterLine3:
         LD      A,3              ; Magenta
         LD      ($5800),A
 
-        LD      BC,7
-RasterLine4:
+        LD      BC,15
+RasterBand4:
         DEC     BC
         LD      A,B
         OR      C
-        JR      NZ,RasterLine4
+        JR      NZ,RasterBand4
+        NOP
+        NOP
+        NOP
+        NOP
         NOP
         NOP
         NOP
         NOP
         LD      A,4              ; Green
-        LD      ($5800),A
-
-        LD      BC,7
-RasterLine5:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterLine5
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,5              ; Cyan
-        LD      ($5800),A
-
-        LD      BC,7
-RasterLine6:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterLine6
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,6              ; Yellow
-        LD      ($5800),A
-
-        LD      BC,7
-RasterLine7:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterLine7
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,7              ; White
-        LD      ($5800),A
-
-        LD      BC,7
-RasterLine8:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RasterLine8
-        NOP
-        NOP
-        NOP
-        NOP
-        LD      A,1              ; Blue
         LD      ($5800),A
 
         POP     HL
