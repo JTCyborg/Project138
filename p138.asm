@@ -124,22 +124,22 @@ SwitchTo32Colours:
         LD      BC,32765
         LD      A,7
         OUT     (C),A
-        LD      HL,MCData32PatternB
         LD      DE,$D800
         LD      B,24
 Fill32PageB:
         PUSH    BC
+        LD      HL,MCData32PatternB
         LD      BC,32
         LDIR
         POP     BC
         DJNZ    Fill32PageB
 
         ; Fill all 24 attribute rows on screen 5.
-        LD      HL,MCData32PatternA
         LD      DE,$5800
         LD      B,24
 Fill32PageA:
         PUSH    BC
+        LD      HL,MCData32PatternA
         LD      BC,32
         LDIR
         POP     BC
