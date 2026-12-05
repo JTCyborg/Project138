@@ -46,13 +46,43 @@ FillPixelRow:
         DEC     C
         JR      NZ,FillAttributeRow
 
-        ; Initialize all 32 attributes in the first character row to blue.
+        ; Initialize the visible screen (bank 5) bitmap and attributes.
         LD      HL,$5800
         LD      B,32
 FillAttributeAttrs:
         LD      (HL),1
         INC     HL
         DJNZ    FillAttributeAttrs
+
+        ; Map RAM bank 7 at C000 and prepare the shadow screen bitmap.
+        LD      BC,32765
+        LD      A,7
+        OUT     (C),A
+        LD      HL,$C000
+        LD      DE,$00E0
+        LD      C,8
+FillShadowRow:
+        LD      B,32
+FillShadowPixelRow:
+        LD      (HL),$FF
+        INC     HL
+        DJNZ    FillShadowPixelRow
+        ADD     HL,DE
+        DEC     C
+        JR      NZ,FillShadowRow
+
+        ; Initialize all 32 shadow-screen attributes to blue.
+        LD      HL,$D800
+        LD      B,32
+FillShadowAttrs:
+        LD      (HL),1
+        INC     HL
+        DJNZ    FillShadowAttrs
+
+        ; Return to RAM bank 0 at C000 and select the normal screen.
+        LD      BC,32765
+        XOR     A
+        OUT     (C),A
 
 InstallIM2:
         LD      HL,InterruptHandler
@@ -85,34 +115,19 @@ InterruptHandler:
         PUSH    BC
         PUSH    DE
         PUSH    HL
-
-        ; Preserve the interrupted stack, then write the 32 blue attributes
-        ; using 16 PUSH instructions. Each PUSH writes two adjacent cells.
         LD      (SavedSP),SP
+
+        ; Border marker, then position the POP-LD stream for the raster.
         LD      A,3
         OUT     ($FE),A
-        LD      SP,$5820
-        LD      HL,$0101
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        LD      SP,$5820
+        LD      BC,32765
+        LD      D,31
+        LD      E,23
+        LD      SP,MCData
 
-        ; Calibrated delay to the upper edge of the active display.
-        LD      BC,678
+        ; Pentagon calibration: the former 206T setup is now 34T.
+        ; 685 iterations compensate by approximately the same 172T.
+        LD      BC,685
 PurpleDelay:
         DEC     BC
         LD      A,B
@@ -122,93 +137,162 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Four T-states per NOP: retain the 16 T phase adjustment.
+        ; Each 224T slot: page switch (12T), NOP (4T),
+        ; then eight POP/LD(nn),HL pairs (8 * 26T = 208T).
+        OUT     (C),D
         NOP
+        POP     HL
+        LD      ($5800),HL
+        POP     HL
+        LD      ($5802),HL
+        POP     HL
+        LD      ($5804),HL
+        POP     HL
+        LD      ($5806),HL
+        POP     HL
+        LD      ($5808),HL
+        POP     HL
+        LD      ($580A),HL
+        POP     HL
+        LD      ($580C),HL
+        POP     HL
+        LD      ($580E),HL
+
+        OUT     (C),E
         NOP
+        POP     HL
+        LD      ($D800),HL
+        POP     HL
+        LD      ($D802),HL
+        POP     HL
+        LD      ($D804),HL
+        POP     HL
+        LD      ($D806),HL
+        POP     HL
+        LD      ($D808),HL
+        POP     HL
+        LD      ($D80A),HL
+        POP     HL
+        LD      ($D80C),HL
+        POP     HL
+        LD      ($D80E),HL
+
+        OUT     (C),D
         NOP
+        POP     HL
+        LD      ($5800),HL
+        POP     HL
+        LD      ($5802),HL
+        POP     HL
+        LD      ($5804),HL
+        POP     HL
+        LD      ($5806),HL
+        POP     HL
+        LD      ($5808),HL
+        POP     HL
+        LD      ($580A),HL
+        POP     HL
+        LD      ($580C),HL
+        POP     HL
+        LD      ($580E),HL
+
+        OUT     (C),E
         NOP
+        POP     HL
+        LD      ($D800),HL
+        POP     HL
+        LD      ($D802),HL
+        POP     HL
+        LD      ($D804),HL
+        POP     HL
+        LD      ($D806),HL
+        POP     HL
+        LD      ($D808),HL
+        POP     HL
+        LD      ($D80A),HL
+        POP     HL
+        LD      ($D80C),HL
+        POP     HL
+        LD      ($D80E),HL
 
-        ; Each colour block is 10 T (LD HL) + 176 T (16 PUSH) +
-        ; 10 T (reset SP) = 196 T. The following 252 T delay makes
-        ; the next block start exactly 448 T later (two raster lines).
-        LD      HL,$0202
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        LD      SP,$5820
-        LD      BC,9
-RedToMagenta:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,RedToMagenta
-        LD      A,(SavedSP)      ; 13 T; delay block totals 252 T
+        OUT     (C),D
+        NOP
+        POP     HL
+        LD      ($5800),HL
+        POP     HL
+        LD      ($5802),HL
+        POP     HL
+        LD      ($5804),HL
+        POP     HL
+        LD      ($5806),HL
+        POP     HL
+        LD      ($5808),HL
+        POP     HL
+        LD      ($580A),HL
+        POP     HL
+        LD      ($580C),HL
+        POP     HL
+        LD      ($580E),HL
 
+        OUT     (C),E
+        NOP
+        POP     HL
+        LD      ($D800),HL
+        POP     HL
+        LD      ($D802),HL
+        POP     HL
+        LD      ($D804),HL
+        POP     HL
+        LD      ($D806),HL
+        POP     HL
+        LD      ($D808),HL
+        POP     HL
+        LD      ($D80A),HL
+        POP     HL
+        LD      ($D80C),HL
+        POP     HL
+        LD      ($D80E),HL
 
-        LD      HL,$0303
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        LD      SP,$5820
-        LD      BC,9
-MagentaToGreen:
-        DEC     BC
-        LD      A,B
-        OR      C
-        JR      NZ,MagentaToGreen
-        LD      A,(SavedSP)      ; 13 T; delay block totals 252 T
+        OUT     (C),D
+        NOP
+        POP     HL
+        LD      ($5800),HL
+        POP     HL
+        LD      ($5802),HL
+        POP     HL
+        LD      ($5804),HL
+        POP     HL
+        LD      ($5806),HL
+        POP     HL
+        LD      ($5808),HL
+        POP     HL
+        LD      ($580A),HL
+        POP     HL
+        LD      ($580C),HL
+        POP     HL
+        LD      ($580E),HL
 
+        OUT     (C),E
+        NOP
+        POP     HL
+        LD      ($D800),HL
+        POP     HL
+        LD      ($D802),HL
+        POP     HL
+        LD      ($D804),HL
+        POP     HL
+        LD      ($D806),HL
+        POP     HL
+        LD      ($D808),HL
+        POP     HL
+        LD      ($D80A),HL
+        POP     HL
+        LD      ($D80C),HL
+        POP     HL
+        LD      ($D80E),HL
 
-        LD      HL,$0404
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        PUSH    HL
-        LD      SP,$5820
-
-        ; Restore the interrupted stack before popping saved registers.
+        ; Restore the interrupted stack and registers.
         LD      SP,(SavedSP)
-
-RasterTestDone:
-
         POP     HL
         POP     DE
         POP     BC
@@ -218,6 +302,18 @@ RasterTestDone:
 
 SavedSP:
         DW      0
+
+; Eight raster slots, each carrying 16 attribute bytes (eight words).
+; The two screen pages alternate every 224 T-states.
+MCData:
+        DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+        DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+        DB      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+        DB      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+        DB      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+        DB      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+        DB      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+        DB      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
 
 ProgramEnd:
 
