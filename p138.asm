@@ -108,31 +108,47 @@ SwitchTo32Colours:
         LD      A,(Mode32Flag)
         OR      A
         JR      NZ,InterruptWait
+
+        ; Stage 3: prepare two complete, stable colour pages.
+        ; Bank 5 carries the first colour of each pair; bank 7 carries
+        ; the second. The interrupt handler will swap the displayed page
+        ; once per frame, producing temporal /2 colour mixing without
+        ; any mid-frame page changes or horizontal raster stripes.
+        DI
         LD      A,1
         LD      (Mode32Flag),A
+        XOR     A
+        LD      (FramePage),A
 
-        ; Stage 3: 32 different pairs of colours across the two screen pages.
-        ; Each attribute row is emitted A,B,A,B because the raster engine
-        ; updates each hidden page twice before moving to the next row.
-        DI
-        LD      DE,MCData
+        ; Map bank 7 at C000 and fill all 24 attribute rows on screen 7.
+        LD      BC,32765
+        LD      A,7
+        OUT     (C),A
+        LD      HL,MCData32PatternB
+        LD      DE,$D800
         LD      B,24
-Fill32ColourRows:
+Fill32PageB:
         PUSH    BC
-        LD      HL,MCData32PatternA
-        LD      BC,32
-        LDIR
-        LD      HL,MCData32PatternB
-        LD      BC,32
-        LDIR
-        LD      HL,MCData32PatternA
-        LD      BC,32
-        LDIR
-        LD      HL,MCData32PatternB
         LD      BC,32
         LDIR
         POP     BC
-        DJNZ    Fill32ColourRows
+        DJNZ    Fill32PageB
+
+        ; Fill all 24 attribute rows on screen 5.
+        LD      HL,MCData32PatternA
+        LD      DE,$5800
+        LD      B,24
+Fill32PageA:
+        PUSH    BC
+        LD      BC,32
+        LDIR
+        POP     BC
+        DJNZ    Fill32PageA
+
+        ; Start from screen 5; both pages remain mapped to bank 7 at C000.
+        LD      BC,32765
+        LD      A,23
+        OUT     (C),A
         EI
         JR      InterruptWait
 
@@ -156,6 +172,12 @@ InterruptHandler:
         PUSH    DE
         PUSH    HL
         LD      (SavedSP),SP
+
+        ; Stage 3 uses whole-frame page alternation. Earlier stages retain
+        ; the calibrated 2-line raster engine below.
+        LD      A,(Mode32Flag)
+        OR      A
+        JP      NZ,FrameMixInterrupt
 
         ; Start raster synchronisation and prepare the POP-LD stream.
         LD      A,3
@@ -3926,6 +3948,19 @@ PurpleDelay:
         NOP
         NOP
 
+FrameMixInterrupt:
+        ; Toggle the displayed screen once per vertical interrupt.
+        LD      A,(FramePage)
+        XOR     1
+        LD      (FramePage),A
+        LD      BC,32765
+        LD      A,23
+        OR      A
+        JR      Z,FrameMixSelect
+        LD      A,31
+FrameMixSelect:
+        OUT     (C),A
+
         ; Restore the interrupted stack and registers.
         LD      SP,(SavedSP)
         POP     HL
@@ -3941,6 +3976,8 @@ Mode16Flag:
         DB      0
 Mode32Flag:
         DB      0
+FramePage:
+        DB      0
 
 ; Sixteen Spectrum attribute colour entries: normal 0-7, then bright 0-7.
 ; Each entry occupies two adjacent attribute cells (16 vertical bands).
@@ -3949,10 +3986,10 @@ MCData16Pattern:
         DB      0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7
         DB      64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71
 
-; 32 mixed colour pairs. Page A cycles through INK 0-7 four times;
-; page B holds each of INK 0-3 for eight columns. The ordered pairs
-; (A,B) are therefore all 8x4 = 32 distinct combinations.
-; Raster slots alternate the two pages, so these are /2 mixed samples.
+; 32 temporal colour pairs. Screen 5 (page A) cycles through INK 0-7;
+; screen 7 (page B) holds each of INK 0-3 for eight columns. The ordered
+; pairs (A,B) are all 8x4 = 32 combinations. The complete pages are shown
+; on alternating frames, so the mixture is temporal (/2), not striped.
 MCData32PatternA:
         DB      0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7
         DB      0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7
