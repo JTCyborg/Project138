@@ -119,10 +119,28 @@ SwitchTo32Colours:
         LD      DE,MCData
         LD      BC,3072
         LDIR
-        ; Map bank 7 at C000 and fill all 24 attribute rows on screen 7.
+
+        ; The original bitmap is solid 1-bits, so only INK is visible.
+        ; For the 32-pair demonstration use complementary checkerboards:
+        ; screen 5 shows INK on even pixels, screen 7 on odd pixels.
+        ; This makes both INK and PAPER participate in the displayed pair.
+        LD      HL,$4000
+        LD      DE,$4001
+        LD      BC,$17FF
+        LD      (HL),$AA
+        LDIR
+
+        ; Map bank 7 at C000 and prepare its complementary bitmap.
         LD      BC,32765
         LD      A,7
         OUT     (C),A
+        LD      HL,$C000
+        LD      DE,$C001
+        LD      BC,$17FF
+        LD      (HL),$55
+        LDIR
+
+        ; Fill all 24 attribute rows on screen 7.
         LD      DE,$D800
         LD      B,24
 Fill32PageB:
