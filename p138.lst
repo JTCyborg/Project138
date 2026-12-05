@@ -78,8 +78,8 @@
  61   8202 3E 03                LD      A,3
  62   8204 D3 FE                OUT     ($FE),A
  63   8206
- 64   8206                      ; Hold purple for approximately 16 Pentagon scanlines.
- 65   8206 01 89 00             LD      BC,137
+ 64   8206                      ; Hold purple for approximately 80 Pentagon scanlines (~17920 T-states).
+ 65   8206 01 AE 02             LD      BC,686
  66   8209              PurpleDelay:
  67   8209 0B                   DEC     BC
  68   820A 78                   LD      A,B
