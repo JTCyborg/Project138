@@ -120,24 +120,24 @@ SwitchTo32Colours:
         LD      BC,3072
         LDIR
 
-        ; The original bitmap is solid 1-bits, so only INK is visible.
-        ; For the 32-pair demonstration use complementary checkerboards:
-        ; screen 5 shows INK on even pixels, screen 7 on odd pixels.
-        ; This makes both INK and PAPER participate in the displayed pair.
+        ; Keep screen 5 solid 1-bits: its INK supplies the first
+        ; component of each colour pair.
         LD      HL,$4000
         LD      DE,$4001
         LD      BC,$17FF
-        LD      (HL),$AA
+        LD      (HL),$FF
         LDIR
 
-        ; Map bank 7 at C000 and prepare its complementary bitmap.
+        ; Screen 7 is solid 0-bits: its PAPER supplies the second
+        ; component. The two colour components alternate by raster,
+        ; not as a one-pixel checkerboard.
         LD      BC,32765
         LD      A,7
         OUT     (C),A
         LD      HL,$C000
         LD      DE,$C001
         LD      BC,$17FF
-        LD      (HL),$55
+        LD      (HL),$00
         LDIR
 
         ; Fill all 24 attribute rows on screen 7.
