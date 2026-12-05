@@ -4193,7 +4193,7 @@ ProgramEnd:
 ; Loads P138MAIN.C at 8000h and starts it.
 ; Keep the disk filename exactly "boot.B" (uppercase extension).
 ; =========================================================================
-        ORG     $B000
+        ORG     $6000
 CLEAR       EQU $FD
 LOAD        EQU $EF
 CODE        EQU $AF
