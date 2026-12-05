@@ -162,8 +162,8 @@ Fill32PageA:
         JP      InterruptWait
 
 ; Fill a 256x192 4x4 checker in Spectrum's non-linear bitmap layout.
-; Each table entry contains the byte offset of a pixel scanline and its
-; first byte pattern. CPL alternates F0/0F across the 32 bytes of that line.
+; Each scanline starts with F0h or 0Fh according to its 4-line band.
+; Alternate the byte pattern horizontally to make 4-pixel checker cells.
 FillCheckerBitmap:
         PUSH    IX
         PUSH    IY
@@ -186,6 +186,7 @@ FillCheckerLine:
 FillCheckerByte:
         LD      (HL),A
         INC     HL
+        CPL
         DJNZ    FillCheckerByte
         POP     BC
         DJNZ    FillCheckerLine
