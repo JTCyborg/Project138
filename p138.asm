@@ -112,7 +112,7 @@ InterruptHandler:
         LD      SP,$5820
 
         ; Calibrated delay to the upper edge of the active display.
-        LD      BC,671
+        LD      BC,678
 PurpleDelay:
         DEC     BC
         LD      A,B
