@@ -121,24 +121,24 @@
  120  80A6 01 00 0C             LD      BC,3072
  121  80A9 ED B0                LDIR
  122  80AB
- 123  80AB                      ; The original bitmap is solid 1-bits, so only INK is visible.
- 124  80AB                      ; For the 32-pair demonstration use complementary checkerboards:
- 125  80AB                      ; screen 5 shows INK on even pixels, screen 7 on odd pixels.
- 126  80AB                      ; This makes both INK and PAPER participate in the displayed pair.
- 127  80AB 21 00 40             LD      HL,$4000
- 128  80AE 11 01 40             LD      DE,$4001
- 129  80B1 01 FF 17             LD      BC,$17FF
- 130  80B4 36 AA                LD      (HL),$AA
- 131  80B6 ED B0                LDIR
- 132  80B8
- 133  80B8                      ; Map bank 7 at C000 and prepare its complementary bitmap.
+ 123  80AB                      ; Keep screen 5 solid 1-bits: its INK supplies the first
+ 124  80AB                      ; component of each colour pair.
+ 125  80AB 21 00 40             LD      HL,$4000
+ 126  80AE 11 01 40             LD      DE,$4001
+ 127  80B1 01 FF 17             LD      BC,$17FF
+ 128  80B4 36 FF                LD      (HL),$FF
+ 129  80B6 ED B0                LDIR
+ 130  80B8
+ 131  80B8                      ; Screen 7 is solid 0-bits: its PAPER supplies the second
+ 132  80B8                      ; component. The two colour components alternate by raster,
+ 133  80B8                      ; not as a one-pixel checkerboard.
  134  80B8 01 FD 7F             LD      BC,32765
  135  80BB 3E 07                LD      A,7
  136  80BD ED 79                OUT     (C),A
  137  80BF 21 00 C0             LD      HL,$C000
  138  80C2 11 01 C0             LD      DE,$C001
  139  80C5 01 FF 17             LD      BC,$17FF
- 140  80C8 36 55                LD      (HL),$55
+ 140  80C8 36 00                LD      (HL),$00
  141  80CA ED B0                LDIR
  142  80CC
  143  80CC                      ; Fill all 24 attribute rows on screen 7.
