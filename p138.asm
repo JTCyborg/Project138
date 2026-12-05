@@ -167,7 +167,7 @@ Fill32PageA:
         LD      A,23
         OUT     (C),A
         EI
-        JR      InterruptWait
+        JP      InterruptWait
 
 StartupMessage:
         DB      13,13
