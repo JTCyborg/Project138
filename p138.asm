@@ -120,24 +120,17 @@ SwitchTo32Colours:
         LD      BC,3072
         LDIR
 
-        ; Both pages use the same alternating bitmap. Each attribute cell
-        ; therefore displays both its INK and PAPER colours.
+        ; Build a shared 4x4 checker bitmap so INK and PAPER are both
+        ; visible in every attribute cell.
         LD      HL,$4000
-        LD      DE,$4001
-        LD      BC,$17FF
-        LD      (HL),$AA
-        LDIR
+        CALL    FillCheckerBitmap
 
-        ; Screen 7 receives the identical bitmap; only its complete
-        ; attribute table differs from screen 5.
+        ; Screen 7 receives the identical checker bitmap.
         LD      BC,32765
         LD      A,7
         OUT     (C),A
         LD      HL,$C000
-        LD      DE,$C001
-        LD      BC,$17FF
-        LD      (HL),$AA
-        LDIR
+        CALL    FillCheckerBitmap
 
         ; Fill all 24 attribute rows on screen 7.
         LD      DE,$D800
@@ -167,6 +160,36 @@ Fill32PageA:
         OUT     (C),A
         EI
         JP      InterruptWait
+
+; Fill one Spectrum bitmap with a 4x4 checker pattern.
+; The 6144-byte bitmap is stored as eight 768-byte scanline planes.
+; The first four scanlines in each 8-line cell use F0, the next four 0F.
+FillCheckerBitmap:
+        LD      A,$F0
+        LD      B,8
+FillCheckerPlane:
+        PUSH    BC
+        LD      (HL),A
+        PUSH    HL
+        INC     HL
+        EX      DE,HL
+        POP     HL
+        LD      BC,767
+        LDIR
+        LD      H,D
+        LD      L,E
+        POP     BC
+        DEC     B
+        JR      Z,FillCheckerDone
+        PUSH    AF
+        LD      A,B
+        CP      4
+        POP     AF
+        JR      NZ,FillCheckerPlane
+        CPL
+        JR      FillCheckerPlane
+FillCheckerDone:
+        RET
 
 StartupMessage:
         DB      13,13
