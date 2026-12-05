@@ -137,8 +137,9 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Each 224T slot: page switch (12T), NOP (4T),
-        ; then eight POP/LD(nn),HL pairs (8 * 26T = 208T).
+        ; Each 448T slot: page switch (12T), NOP (4T),
+        ; sixteen POP/LD(nn),HL pairs (416T), four NOPs (16T).
+        ; This updates all 32 attributes from left to right in one page.
         OUT     (C),D
         NOP
         POP     HL
@@ -157,6 +158,26 @@ PurpleDelay:
         LD      ($580C),HL
         POP     HL
         LD      ($580E),HL
+        POP     HL
+        LD      ($5810),HL
+        POP     HL
+        LD      ($5812),HL
+        POP     HL
+        LD      ($5814),HL
+        POP     HL
+        LD      ($5816),HL
+        POP     HL
+        LD      ($5818),HL
+        POP     HL
+        LD      ($581A),HL
+        POP     HL
+        LD      ($581C),HL
+        POP     HL
+        LD      ($581E),HL
+        NOP
+        NOP
+        NOP
+        NOP
 
         OUT     (C),E
         NOP
@@ -176,6 +197,26 @@ PurpleDelay:
         LD      ($D80C),HL
         POP     HL
         LD      ($D80E),HL
+        POP     HL
+        LD      ($D810),HL
+        POP     HL
+        LD      ($D812),HL
+        POP     HL
+        LD      ($D814),HL
+        POP     HL
+        LD      ($D816),HL
+        POP     HL
+        LD      ($D818),HL
+        POP     HL
+        LD      ($D81A),HL
+        POP     HL
+        LD      ($D81C),HL
+        POP     HL
+        LD      ($D81E),HL
+        NOP
+        NOP
+        NOP
+        NOP
 
         OUT     (C),D
         NOP
@@ -195,6 +236,26 @@ PurpleDelay:
         LD      ($580C),HL
         POP     HL
         LD      ($580E),HL
+        POP     HL
+        LD      ($5810),HL
+        POP     HL
+        LD      ($5812),HL
+        POP     HL
+        LD      ($5814),HL
+        POP     HL
+        LD      ($5816),HL
+        POP     HL
+        LD      ($5818),HL
+        POP     HL
+        LD      ($581A),HL
+        POP     HL
+        LD      ($581C),HL
+        POP     HL
+        LD      ($581E),HL
+        NOP
+        NOP
+        NOP
+        NOP
 
         OUT     (C),E
         NOP
@@ -214,82 +275,26 @@ PurpleDelay:
         LD      ($D80C),HL
         POP     HL
         LD      ($D80E),HL
-
-        OUT     (C),D
+        POP     HL
+        LD      ($D810),HL
+        POP     HL
+        LD      ($D812),HL
+        POP     HL
+        LD      ($D814),HL
+        POP     HL
+        LD      ($D816),HL
+        POP     HL
+        LD      ($D818),HL
+        POP     HL
+        LD      ($D81A),HL
+        POP     HL
+        LD      ($D81C),HL
+        POP     HL
+        LD      ($D81E),HL
         NOP
-        POP     HL
-        LD      ($5800),HL
-        POP     HL
-        LD      ($5802),HL
-        POP     HL
-        LD      ($5804),HL
-        POP     HL
-        LD      ($5806),HL
-        POP     HL
-        LD      ($5808),HL
-        POP     HL
-        LD      ($580A),HL
-        POP     HL
-        LD      ($580C),HL
-        POP     HL
-        LD      ($580E),HL
-
-        OUT     (C),E
         NOP
-        POP     HL
-        LD      ($D800),HL
-        POP     HL
-        LD      ($D802),HL
-        POP     HL
-        LD      ($D804),HL
-        POP     HL
-        LD      ($D806),HL
-        POP     HL
-        LD      ($D808),HL
-        POP     HL
-        LD      ($D80A),HL
-        POP     HL
-        LD      ($D80C),HL
-        POP     HL
-        LD      ($D80E),HL
-
-        OUT     (C),D
         NOP
-        POP     HL
-        LD      ($5800),HL
-        POP     HL
-        LD      ($5802),HL
-        POP     HL
-        LD      ($5804),HL
-        POP     HL
-        LD      ($5806),HL
-        POP     HL
-        LD      ($5808),HL
-        POP     HL
-        LD      ($580A),HL
-        POP     HL
-        LD      ($580C),HL
-        POP     HL
-        LD      ($580E),HL
-
-        OUT     (C),E
         NOP
-        POP     HL
-        LD      ($D800),HL
-        POP     HL
-        LD      ($D802),HL
-        POP     HL
-        LD      ($D804),HL
-        POP     HL
-        LD      ($D806),HL
-        POP     HL
-        LD      ($D808),HL
-        POP     HL
-        LD      ($D80A),HL
-        POP     HL
-        LD      ($D80C),HL
-        POP     HL
-        LD      ($D80E),HL
 
         ; Restore the interrupted stack and registers.
         LD      SP,(SavedSP)
@@ -303,17 +308,13 @@ PurpleDelay:
 SavedSP:
         DW      0
 
-; Eight raster slots, each carrying 16 attribute bytes (eight words).
-; The two screen pages alternate every 224 T-states.
+; Four 448T raster slots, each carrying all 32 attributes (16 words).
+; Page 5 and page 7 alternate, producing two-scanline colour bands.
 MCData:
-        DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
-        DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
-        DB      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
-        DB      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
-        DB      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
-        DB      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
-        DB      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
-        DB      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+        DB      1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+        DB      2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2
+        DB      3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+        DB      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
 
 ProgramEnd:
 
