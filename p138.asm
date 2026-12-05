@@ -27,6 +27,7 @@ PrintStartup:
         INC     HL
         JR      PrintStartup
 
+PrepareAttributeCell:
 ; Fill the complete visible screen bitmap and attribute area (bank 5).
         LD      HL,$4000
         LD      DE,$4001
