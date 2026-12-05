@@ -109,56 +109,64 @@ SwitchTo32Colours:
         OR      A
         JR      NZ,InterruptWait
 
-        ; Stage 3: prepare both colour pages for the full-screen MC 2x8
-        ; raster engine. The handler switches screens during the raster.
+        ; Stage 3: compare two complete static screens.
+        ; Screen 5: original test-2 attributes over the whole screen.
+        ; Screen 7: same attributes in the upper half, rotated attributes
+        ;           in the lower half. The bitmap is identical on both.
+        ; The interrupt switches pages exactly once, at the half-screen line.
         DI
         LD      A,1
         LD      (Mode32Flag),A
-        ; Build 96 two-line raster slots. The first 48 slots (upper
-        ; 96 lines) use the exact 16-colour layout from test 2 on both
-        ; alternating pages. The last 48 slots use the same 16 colours
-        ; with a rotated attribute order, only in the lower half.
-        LD      DE,MCData
-        LD      B,48
-FillTop16Slots:
-        PUSH    BC
+
+        ; Fill all 24 attribute rows of screen 5 with test-2 attributes.
         LD      HL,MCData16Pattern
+        LD      DE,$5800
+        LD      B,24
+FillScreen5Rows:
+        PUSH    BC
+        PUSH    HL
         LD      BC,32
         LDIR
+        POP     HL
         POP     BC
-        DJNZ    FillTop16Slots
+        DJNZ    FillScreen5Rows
 
-        ; Lower half: D,E,D,E. Screen 5 keeps test-2 attributes;
-        ; screen 7 gets the rotated attributes. Repeat each pair of slots
-        ; so both pages retain their own attributes for the full character row.
+        ; Screen 7: first 12 rows unchanged.
+        LD      BC,32765
+        LD      A,31
+        OUT     (C),A
+        LD      HL,MCData16Pattern
+        LD      DE,$D800
         LD      B,12
-FillBottom16Rows:
+FillScreen7Top:
         PUSH    BC
-        LD      HL,MCData16Pattern
+        PUSH    HL
         LD      BC,32
         LDIR
-        LD      HL,MCData16PatternBottom
-        LD      BC,32
-        LDIR
-        LD      HL,MCData16Pattern
-        LD      BC,32
-        LDIR
-        LD      HL,MCData16PatternBottom
-        LD      BC,32
-        LDIR
+        POP     HL
         POP     BC
-        DJNZ    FillBottom16Rows
+        DJNZ    FillScreen7Top
 
-        ; Keep the original solid bitmap from test 2 on both pages.
-        ; $FF selects INK, so the 16 palette entries remain clearly visible.
+        ; Screen 7: last 12 rows use the modified attribute order.
+        LD      HL,MCData16PatternBottom
+        LD      B,12
+FillScreen7Bottom:
+        PUSH    BC
+        PUSH    HL
+        LD      BC,32
+        LDIR
+        POP     HL
+        POP     BC
+        DJNZ    FillScreen7Bottom
+
+        ; Keep the same solid bitmap used by test 2 in both screen banks.
         LD      HL,$4000
         LD      DE,$4001
         LD      BC,$17FF
         LD      (HL),$FF
         LDIR
-
         LD      BC,32765
-        LD      A,7
+        LD      A,31
         OUT     (C),A
         LD      HL,$C000
         LD      DE,$C001
@@ -166,13 +174,12 @@ FillBottom16Rows:
         LD      (HL),$FF
         LDIR
 
-        ; Start from screen 5; both pages remain mapped to bank 7 at C000.
+        ; Start each frame with screen 5; IRQ switches to screen 7 halfway.
         LD      BC,32765
         LD      A,23
         OUT     (C),A
         EI
         JP      InterruptWait
-
 
 StartupMessage:
         DB      13,13
@@ -189,6 +196,291 @@ StartupMessage:
 
         ORG     $8201
 InterruptHandler:
+        PUSH    AF
+        LD      A,(Mode32Flag)
+        OR      A
+        JR      NZ,InterruptHandlerStage3
+        POP     AF
+        JP      InterruptHandler16
+InterruptHandlerStage3:
+        POP     AF
+        PUSH    AF
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+
+        ; Pentagon frame sync. Select screen 5 for the upper half.
+        LD      A,3
+        OUT     ($FE),A
+        LD      BC,32765
+        LD      A,23
+        OUT     (C),A
+
+        ; Align to the active display, using the established Pentagon delay.
+        LD      HL,685
+PurpleDelay:
+        DEC     HL
+        LD      A,H
+        OR      L
+        JR      NZ,PurpleDelay
+        LD      A,4
+        OUT     ($FE),A
+
+        ; 48 * 448 T-states = 96 raster lines.
+        ; No page alternation inside either half.
+        LD      B,26
+HalfLineDelay0:
+        NOP
+        DJNZ    HalfLineDelay0
+        NOP
+        LD      B,26
+HalfLineDelay1:
+        NOP
+        DJNZ    HalfLineDelay1
+        NOP
+        LD      B,26
+HalfLineDelay2:
+        NOP
+        DJNZ    HalfLineDelay2
+        NOP
+        LD      B,26
+HalfLineDelay3:
+        NOP
+        DJNZ    HalfLineDelay3
+        NOP
+        LD      B,26
+HalfLineDelay4:
+        NOP
+        DJNZ    HalfLineDelay4
+        NOP
+        LD      B,26
+HalfLineDelay5:
+        NOP
+        DJNZ    HalfLineDelay5
+        NOP
+        LD      B,26
+HalfLineDelay6:
+        NOP
+        DJNZ    HalfLineDelay6
+        NOP
+        LD      B,26
+HalfLineDelay7:
+        NOP
+        DJNZ    HalfLineDelay7
+        NOP
+        LD      B,26
+HalfLineDelay8:
+        NOP
+        DJNZ    HalfLineDelay8
+        NOP
+        LD      B,26
+HalfLineDelay9:
+        NOP
+        DJNZ    HalfLineDelay9
+        NOP
+        LD      B,26
+HalfLineDelay10:
+        NOP
+        DJNZ    HalfLineDelay10
+        NOP
+        LD      B,26
+HalfLineDelay11:
+        NOP
+        DJNZ    HalfLineDelay11
+        NOP
+        LD      B,26
+HalfLineDelay12:
+        NOP
+        DJNZ    HalfLineDelay12
+        NOP
+        LD      B,26
+HalfLineDelay13:
+        NOP
+        DJNZ    HalfLineDelay13
+        NOP
+        LD      B,26
+HalfLineDelay14:
+        NOP
+        DJNZ    HalfLineDelay14
+        NOP
+        LD      B,26
+HalfLineDelay15:
+        NOP
+        DJNZ    HalfLineDelay15
+        NOP
+        LD      B,26
+HalfLineDelay16:
+        NOP
+        DJNZ    HalfLineDelay16
+        NOP
+        LD      B,26
+HalfLineDelay17:
+        NOP
+        DJNZ    HalfLineDelay17
+        NOP
+        LD      B,26
+HalfLineDelay18:
+        NOP
+        DJNZ    HalfLineDelay18
+        NOP
+        LD      B,26
+HalfLineDelay19:
+        NOP
+        DJNZ    HalfLineDelay19
+        NOP
+        LD      B,26
+HalfLineDelay20:
+        NOP
+        DJNZ    HalfLineDelay20
+        NOP
+        LD      B,26
+HalfLineDelay21:
+        NOP
+        DJNZ    HalfLineDelay21
+        NOP
+        LD      B,26
+HalfLineDelay22:
+        NOP
+        DJNZ    HalfLineDelay22
+        NOP
+        LD      B,26
+HalfLineDelay23:
+        NOP
+        DJNZ    HalfLineDelay23
+        NOP
+        LD      B,26
+HalfLineDelay24:
+        NOP
+        DJNZ    HalfLineDelay24
+        NOP
+        LD      B,26
+HalfLineDelay25:
+        NOP
+        DJNZ    HalfLineDelay25
+        NOP
+        LD      B,26
+HalfLineDelay26:
+        NOP
+        DJNZ    HalfLineDelay26
+        NOP
+        LD      B,26
+HalfLineDelay27:
+        NOP
+        DJNZ    HalfLineDelay27
+        NOP
+        LD      B,26
+HalfLineDelay28:
+        NOP
+        DJNZ    HalfLineDelay28
+        NOP
+        LD      B,26
+HalfLineDelay29:
+        NOP
+        DJNZ    HalfLineDelay29
+        NOP
+        LD      B,26
+HalfLineDelay30:
+        NOP
+        DJNZ    HalfLineDelay30
+        NOP
+        LD      B,26
+HalfLineDelay31:
+        NOP
+        DJNZ    HalfLineDelay31
+        NOP
+        LD      B,26
+HalfLineDelay32:
+        NOP
+        DJNZ    HalfLineDelay32
+        NOP
+        LD      B,26
+HalfLineDelay33:
+        NOP
+        DJNZ    HalfLineDelay33
+        NOP
+        LD      B,26
+HalfLineDelay34:
+        NOP
+        DJNZ    HalfLineDelay34
+        NOP
+        LD      B,26
+HalfLineDelay35:
+        NOP
+        DJNZ    HalfLineDelay35
+        NOP
+        LD      B,26
+HalfLineDelay36:
+        NOP
+        DJNZ    HalfLineDelay36
+        NOP
+        LD      B,26
+HalfLineDelay37:
+        NOP
+        DJNZ    HalfLineDelay37
+        NOP
+        LD      B,26
+HalfLineDelay38:
+        NOP
+        DJNZ    HalfLineDelay38
+        NOP
+        LD      B,26
+HalfLineDelay39:
+        NOP
+        DJNZ    HalfLineDelay39
+        NOP
+        LD      B,26
+HalfLineDelay40:
+        NOP
+        DJNZ    HalfLineDelay40
+        NOP
+        LD      B,26
+HalfLineDelay41:
+        NOP
+        DJNZ    HalfLineDelay41
+        NOP
+        LD      B,26
+HalfLineDelay42:
+        NOP
+        DJNZ    HalfLineDelay42
+        NOP
+        LD      B,26
+HalfLineDelay43:
+        NOP
+        DJNZ    HalfLineDelay43
+        NOP
+        LD      B,26
+HalfLineDelay44:
+        NOP
+        DJNZ    HalfLineDelay44
+        NOP
+        LD      B,26
+HalfLineDelay45:
+        NOP
+        DJNZ    HalfLineDelay45
+        NOP
+        LD      B,26
+HalfLineDelay46:
+        NOP
+        DJNZ    HalfLineDelay46
+        NOP
+        LD      B,26
+HalfLineDelay47:
+        NOP
+        DJNZ    HalfLineDelay47
+        NOP
+
+        ; One page switch at the exact half-screen boundary.
+        LD      A,31
+        OUT     (C),A
+
+        POP     HL
+        POP     DE
+        POP     BC
+        POP     AF
+        EI
+        RETI
+
+InterruptHandler16:
         PUSH    AF
         PUSH    BC
         PUSH    DE
@@ -208,7 +500,7 @@ InterruptHandler:
 
         ; Pentagon upper-border calibration; preserve BC for port 7FFD.
         LD      HL,685
-PurpleDelay:
+PurpleDelay16:
         DEC     HL
         LD      A,H
         OR      L
