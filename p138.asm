@@ -86,53 +86,32 @@ InterruptHandler:
         PUSH    DE
         PUSH    HL
 
-        ; Frame marker and restore all 32 attributes to blue.
+        ; Preserve the interrupted stack, then write the 32 blue attributes
+        ; using 16 PUSH instructions. Each PUSH writes two adjacent cells.
+        LD      (SavedSP),SP
         LD      A,3
         OUT     ($FE),A
-        ; Write attributes in display order: left column to right column.
-        ; 32 absolute stores take 416 T; six NOPs make the block 447 T.
-        LD      A,1
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
-        LD      ($5804),A
-        LD      ($5805),A
-        LD      ($5806),A
-        LD      ($5807),A
-        LD      ($5808),A
-        LD      ($5809),A
-        LD      ($580A),A
-        LD      ($580B),A
-        LD      ($580C),A
-        LD      ($580D),A
-        LD      ($580E),A
-        LD      ($580F),A
-        LD      ($5810),A
-        LD      ($5811),A
-        LD      ($5812),A
-        LD      ($5813),A
-        LD      ($5814),A
-        LD      ($5815),A
-        LD      ($5816),A
-        LD      ($5817),A
-        LD      ($5818),A
-        LD      ($5819),A
-        LD      ($581A),A
-        LD      ($581B),A
-        LD      ($581C),A
-        LD      ($581D),A
-        LD      ($581E),A
-        LD      ($581F),A
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
+        LD      SP,$5820
+        LD      HL,$0101
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        LD      SP,$5820
 
-        ; Compensate for the additional 387 T-states versus the former
-        ; four-cell reset: reduce the calibrated delay from 686 to 671.
+        ; Calibrated delay to the upper edge of the active display.
         LD      BC,671
 PurpleDelay:
         DEC     BC
@@ -140,137 +119,93 @@ PurpleDelay:
         OR      C
         JR      NZ,PurpleDelay
 
-        ; Border marker at the calibrated display boundary.
         LD      A,4
         OUT     ($FE),A
 
-        ; MC 2x8 full-width direction test. Each update writes columns 0..31,
-        ; matching the left-to-right display order. 32 stores = 416 T;
-        ; six NOPs give a 447 T interval, close to two 224-T raster lines.
-
-        ; Fine phase adjustment: move the first attribute write 16 T-states
-        ; later relative to the calibrated border marker.
+        ; Four T-states per NOP: retain the 16 T phase adjustment.
         NOP
         NOP
         NOP
         NOP
 
-        ; After two blue scanlines, fill the row with red.
-        LD      A,2
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
-        LD      ($5804),A
-        LD      ($5805),A
-        LD      ($5806),A
-        LD      ($5807),A
-        LD      ($5808),A
-        LD      ($5809),A
-        LD      ($580A),A
-        LD      ($580B),A
-        LD      ($580C),A
-        LD      ($580D),A
-        LD      ($580E),A
-        LD      ($580F),A
-        LD      ($5810),A
-        LD      ($5811),A
-        LD      ($5812),A
-        LD      ($5813),A
-        LD      ($5814),A
-        LD      ($5815),A
-        LD      ($5816),A
-        LD      ($5817),A
-        LD      ($5818),A
-        LD      ($5819),A
-        LD      ($581A),A
-        LD      ($581B),A
-        LD      ($581C),A
-        LD      ($581D),A
-        LD      ($581E),A
-        LD      ($581F),A
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
+        ; Each colour block is 10 T (LD HL) + 176 T (16 PUSH) +
+        ; 10 T (reset SP) = 196 T. The following 252 T delay makes
+        ; the next block start exactly 448 T later (two raster lines).
+        LD      HL,$0202
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        LD      SP,$5820
+        LD      BC,9
+RedToMagenta:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RedToMagenta
+        LD      A,(SavedSP)      ; 13 T; delay block totals 252 T
 
-        ; After two red scanlines, fill the row with magenta.
-        LD      A,3
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
-        LD      ($5804),A
-        LD      ($5805),A
-        LD      ($5806),A
-        LD      ($5807),A
-        LD      ($5808),A
-        LD      ($5809),A
-        LD      ($580A),A
-        LD      ($580B),A
-        LD      ($580C),A
-        LD      ($580D),A
-        LD      ($580E),A
-        LD      ($580F),A
-        LD      ($5810),A
-        LD      ($5811),A
-        LD      ($5812),A
-        LD      ($5813),A
-        LD      ($5814),A
-        LD      ($5815),A
-        LD      ($5816),A
-        LD      ($5817),A
-        LD      ($5818),A
-        LD      ($5819),A
-        LD      ($581A),A
-        LD      ($581B),A
-        LD      ($581C),A
-        LD      ($581D),A
-        LD      ($581E),A
-        LD      ($581F),A
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
-        NOP
 
-        ; After two magenta scanlines, fill the row with green.
-        LD      A,4
-        LD      ($5800),A
-        LD      ($5801),A
-        LD      ($5802),A
-        LD      ($5803),A
-        LD      ($5804),A
-        LD      ($5805),A
-        LD      ($5806),A
-        LD      ($5807),A
-        LD      ($5808),A
-        LD      ($5809),A
-        LD      ($580A),A
-        LD      ($580B),A
-        LD      ($580C),A
-        LD      ($580D),A
-        LD      ($580E),A
-        LD      ($580F),A
-        LD      ($5810),A
-        LD      ($5811),A
-        LD      ($5812),A
-        LD      ($5813),A
-        LD      ($5814),A
-        LD      ($5815),A
-        LD      ($5816),A
-        LD      ($5817),A
-        LD      ($5818),A
-        LD      ($5819),A
-        LD      ($581A),A
-        LD      ($581B),A
-        LD      ($581C),A
-        LD      ($581D),A
-        LD      ($581E),A
-        LD      ($581F),A
+        LD      HL,$0303
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        LD      SP,$5820
+        LD      BC,9
+MagentaToGreen:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,MagentaToGreen
+        LD      A,(SavedSP)      ; 13 T; delay block totals 252 T
+
+
+        LD      HL,$0404
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        PUSH    HL
+        LD      SP,$5820
+
+        ; Restore the interrupted stack before popping saved registers.
+        LD      SP,(SavedSP)
 
 RasterTestDone:
 
@@ -280,6 +215,9 @@ RasterTestDone:
         POP     AF
         EI
         RETI
+
+SavedSP:
+        DW      0
 
 ProgramEnd:
 
