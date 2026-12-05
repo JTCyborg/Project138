@@ -76,10 +76,11 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Slowly sweep the boundary through a narrow range.
+        ; Sweep the boundary visibly: advance by 8 loop counts per frame.
         ; 686..749 iterations span about 7.4 scanlines.
         LD      HL,(RasterDelay)
-        INC     HL
+        LD      DE,8
+        ADD     HL,DE
         LD      DE,750
         OR      A
         SBC     HL,DE
