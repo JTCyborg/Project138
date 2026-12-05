@@ -2,8 +2,9 @@
 ; PROJECT138 — PENTAGON 1024 RASTER POSITION TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; IM 2 resets the border to color 0 at each frame interrupt.
-; The main loop then emits four fixed border-color markers.
+; At each IM 2 interrupt the border becomes purple (color 3).
+; After a fixed delay the border becomes green (color 4).
+; This produces a narrow purple band at the top, followed by green.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
@@ -15,7 +16,7 @@ ProgramStart:
         DI
         LD      SP,$BFFF
 
-        LD      A,0
+        LD      A,4
         OUT     ($FE),A
 
         LD      HL,StartupMessage
@@ -38,30 +39,15 @@ InstallIM2:
 InterruptWait:
         HALT
 
-; Four fixed raster markers, spaced by approximately 16 scanlines.
-; The interrupt handler resets the border to color 0 once per frame.
+; Change to green once per frame after the calibrated delay.
 RasterSequence:
-        CALL    Delay16Lines
-        LD      A,1
-        OUT     ($FE),A
-
-        CALL    Delay16Lines
-        LD      A,2
-        OUT     ($FE),A
-
-        CALL    Delay16Lines
-        LD      A,3
-        OUT     ($FE),A
-
         CALL    Delay16Lines
         LD      A,4
         OUT     ($FE),A
-
         JR      InterruptWait
 
 ; Approx. 3567 T-states (about 16 Pentagon scanlines).
-; The CALL/RET and following OUT add their own execution time, so
-; the four visible bands are nominally, not exactly, 16 lines apart.
+; The CALL/RET and OUT instruction overhead are additional.
 Delay16Lines:
         LD      BC,137
 Delay16Loop:
@@ -76,8 +62,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "RASTER POSITION TEST",13
-        DB      "FOUR FIXED COLOR MARKERS",13
+        DB      "INT-TO-RASTER TEST",13
+        DB      "PURPLE THEN GREEN",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -87,7 +73,7 @@ StartupMessage:
         ORG     $8201
 InterruptHandler:
         PUSH    AF
-        XOR     A
+        LD      A,3
         OUT     ($FE),A
         POP     AF
         EI
