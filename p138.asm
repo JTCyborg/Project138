@@ -148,6 +148,13 @@ PurpleDelay:
         ; matching the left-to-right display order. 32 stores = 416 T;
         ; six NOPs give a 447 T interval, close to two 224-T raster lines.
 
+        ; Fine phase adjustment: move the first attribute write 16 T-states
+        ; later relative to the calibrated border marker.
+        NOP
+        NOP
+        NOP
+        NOP
+
         ; After two blue scanlines, fill the row with red.
         LD      A,2
         LD      ($5800),A
