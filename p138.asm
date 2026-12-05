@@ -116,47 +116,12 @@ PurpleDelay:
         OUT     ($FE),A
 
         ; 96 slots x 448 T-states = 192 raster lines.
-        ; Each slot switches the displayed page and updates its 32 attributes.
-        OUT     (C),D
-        NOP
-        POP     HL
-        LD      ($D800),HL
-        POP     HL
-        LD      ($D802),HL
-        POP     HL
-        LD      ($D804),HL
-        POP     HL
-        LD      ($D806),HL
-        POP     HL
-        LD      ($D808),HL
-        POP     HL
-        LD      ($D80A),HL
-        POP     HL
-        LD      ($D80C),HL
-        POP     HL
-        LD      ($D80E),HL
-        POP     HL
-        LD      ($D810),HL
-        POP     HL
-        LD      ($D812),HL
-        POP     HL
-        LD      ($D814),HL
-        POP     HL
-        LD      ($D816),HL
-        POP     HL
-        LD      ($D818),HL
-        POP     HL
-        LD      ($D81A),HL
-        POP     HL
-        LD      ($D81C),HL
-        POP     HL
-        LD      ($D81E),HL
-        NOP
-        NOP
-        NOP
-        NOP
+        ; D=31 displays bank 7, so POP-LD updates hidden bank 5 at $5800.
+        ; E=23 displays bank 5, so POP-LD updates hidden bank 7 at $D800.
+        ; Each attribute row is revisited twice per page: D,E,D,E.
+        ; Advance both destination rows by 32 bytes after each group of 4 slots.
 
-        OUT     (C),E
+        OUT     (C),D
         NOP
         POP     HL
         LD      ($5800),HL
@@ -195,7 +160,7 @@ PurpleDelay:
         NOP
         NOP
 
-        OUT     (C),D
+        OUT     (C),E
         NOP
         POP     HL
         LD      ($D800),HL
@@ -234,7 +199,7 @@ PurpleDelay:
         NOP
         NOP
 
-        OUT     (C),E
+        OUT     (C),D
         NOP
         POP     HL
         LD      ($5800),HL
@@ -273,7 +238,7 @@ PurpleDelay:
         NOP
         NOP
 
-        OUT     (C),D
+        OUT     (C),E
         NOP
         POP     HL
         LD      ($D800),HL
@@ -312,40 +277,79 @@ PurpleDelay:
         NOP
         NOP
 
+        OUT     (C),D
+        NOP
+        POP     HL
+        LD      ($5820),HL
+        POP     HL
+        LD      ($5822),HL
+        POP     HL
+        LD      ($5824),HL
+        POP     HL
+        LD      ($5826),HL
+        POP     HL
+        LD      ($5828),HL
+        POP     HL
+        LD      ($582A),HL
+        POP     HL
+        LD      ($582C),HL
+        POP     HL
+        LD      ($582E),HL
+        POP     HL
+        LD      ($5830),HL
+        POP     HL
+        LD      ($5832),HL
+        POP     HL
+        LD      ($5834),HL
+        POP     HL
+        LD      ($5836),HL
+        POP     HL
+        LD      ($5838),HL
+        POP     HL
+        LD      ($583A),HL
+        POP     HL
+        LD      ($583C),HL
+        POP     HL
+        LD      ($583E),HL
+        NOP
+        NOP
+        NOP
+        NOP
+
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D820),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D822),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D824),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D826),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D828),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D82A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D82C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D82E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D830),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D832),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D834),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D836),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D838),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D83A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D83C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D83E),HL
         NOP
         NOP
         NOP
@@ -354,37 +358,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5820),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5822),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5824),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5826),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5828),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($582A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($582C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($582E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5830),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5832),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5834),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5836),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5838),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($583A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($583C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($583E),HL
         NOP
         NOP
         NOP
@@ -393,37 +397,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D820),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D822),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D824),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D826),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D828),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D82A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D82C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D82E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D830),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D832),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D834),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D836),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D838),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D83A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D83C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D83E),HL
         NOP
         NOP
         NOP
@@ -432,37 +436,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5840),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5842),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5844),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5846),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5848),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($584A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($584C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($584E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5850),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5852),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5854),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5856),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5858),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($585A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($585C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($585E),HL
         NOP
         NOP
         NOP
@@ -471,37 +475,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D840),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D842),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D844),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D846),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D848),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D84A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D84C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D84E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D850),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D852),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D854),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D856),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D858),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D85A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D85C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D85E),HL
         NOP
         NOP
         NOP
@@ -510,37 +514,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5840),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5842),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5844),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5846),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5848),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($584A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($584C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($584E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5850),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5852),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5854),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5856),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5858),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($585A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($585C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($585E),HL
         NOP
         NOP
         NOP
@@ -549,37 +553,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D840),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D842),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D844),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D846),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D848),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D84A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D84C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D84E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D850),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D852),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D854),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D856),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D858),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D85A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D85C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D85E),HL
         NOP
         NOP
         NOP
@@ -588,37 +592,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5860),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5862),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5864),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5866),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5868),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($586A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($586C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($586E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5870),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5872),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5874),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5876),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5878),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($587A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($587C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($587E),HL
         NOP
         NOP
         NOP
@@ -627,37 +631,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D860),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D862),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D864),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D866),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D868),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D86A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D86C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D86E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D870),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D872),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D874),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D876),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D878),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D87A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D87C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D87E),HL
         NOP
         NOP
         NOP
@@ -666,37 +670,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5860),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5862),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5864),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5866),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5868),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($586A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($586C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($586E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5870),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5872),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5874),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5876),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5878),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($587A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($587C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($587E),HL
         NOP
         NOP
         NOP
@@ -705,37 +709,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D860),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D862),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D864),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D866),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D868),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D86A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D86C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D86E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D870),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D872),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D874),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D876),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D878),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D87A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D87C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D87E),HL
         NOP
         NOP
         NOP
@@ -744,37 +748,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5880),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5882),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5884),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5886),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5888),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($588A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($588C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($588E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5890),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5892),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5894),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5896),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5898),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($589A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($589C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($589E),HL
         NOP
         NOP
         NOP
@@ -783,37 +787,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D880),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D882),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D884),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D886),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D888),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D88A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D88C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D88E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D890),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D892),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D894),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D896),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D898),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D89A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D89C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D89E),HL
         NOP
         NOP
         NOP
@@ -822,37 +826,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5880),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5882),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5884),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5886),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5888),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($588A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($588C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($588E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5890),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5892),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5894),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5896),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5898),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($589A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($589C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($589E),HL
         NOP
         NOP
         NOP
@@ -861,37 +865,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D880),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D882),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D884),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D886),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D888),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D88A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D88C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D88E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D890),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D892),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D894),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D896),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D898),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D89A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D89C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D89E),HL
         NOP
         NOP
         NOP
@@ -900,37 +904,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($58A0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($58A2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($58A4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($58A6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($58A8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($58AA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($58AC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($58AE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($58B0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($58B2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($58B4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($58B6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($58B8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($58BA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($58BC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($58BE),HL
         NOP
         NOP
         NOP
@@ -939,37 +943,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D8A0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D8A2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D8A4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D8A6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D8A8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D8AA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D8AC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D8AE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D8B0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D8B2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D8B4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D8B6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D8B8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D8BA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D8BC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D8BE),HL
         NOP
         NOP
         NOP
@@ -978,37 +982,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($58A0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($58A2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($58A4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($58A6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($58A8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($58AA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($58AC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($58AE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($58B0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($58B2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($58B4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($58B6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($58B8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($58BA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($58BC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($58BE),HL
         NOP
         NOP
         NOP
@@ -1017,37 +1021,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D8A0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D8A2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D8A4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D8A6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D8A8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D8AA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D8AC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D8AE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D8B0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D8B2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D8B4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D8B6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D8B8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D8BA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D8BC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D8BE),HL
         NOP
         NOP
         NOP
@@ -1056,37 +1060,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($58C0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($58C2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($58C4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($58C6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($58C8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($58CA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($58CC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($58CE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($58D0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($58D2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($58D4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($58D6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($58D8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($58DA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($58DC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($58DE),HL
         NOP
         NOP
         NOP
@@ -1095,37 +1099,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D8C0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D8C2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D8C4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D8C6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D8C8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D8CA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D8CC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D8CE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D8D0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D8D2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D8D4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D8D6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D8D8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D8DA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D8DC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D8DE),HL
         NOP
         NOP
         NOP
@@ -1134,37 +1138,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($58C0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($58C2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($58C4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($58C6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($58C8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($58CA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($58CC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($58CE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($58D0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($58D2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($58D4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($58D6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($58D8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($58DA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($58DC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($58DE),HL
         NOP
         NOP
         NOP
@@ -1173,37 +1177,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D8C0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D8C2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D8C4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D8C6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D8C8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D8CA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D8CC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D8CE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D8D0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D8D2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D8D4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D8D6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D8D8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D8DA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D8DC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D8DE),HL
         NOP
         NOP
         NOP
@@ -1212,37 +1216,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($58E0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($58E2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($58E4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($58E6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($58E8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($58EA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($58EC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($58EE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($58F0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($58F2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($58F4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($58F6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($58F8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($58FA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($58FC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($58FE),HL
         NOP
         NOP
         NOP
@@ -1251,37 +1255,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D8E0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D8E2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D8E4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D8E6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D8E8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D8EA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D8EC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D8EE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D8F0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D8F2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D8F4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D8F6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D8F8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D8FA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D8FC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D8FE),HL
         NOP
         NOP
         NOP
@@ -1290,37 +1294,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($58E0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($58E2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($58E4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($58E6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($58E8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($58EA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($58EC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($58EE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($58F0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($58F2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($58F4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($58F6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($58F8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($58FA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($58FC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($58FE),HL
         NOP
         NOP
         NOP
@@ -1329,37 +1333,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D8E0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D8E2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D8E4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D8E6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D8E8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D8EA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D8EC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D8EE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D8F0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D8F2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D8F4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D8F6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D8F8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D8FA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D8FC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D8FE),HL
         NOP
         NOP
         NOP
@@ -1368,37 +1372,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5900),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5902),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5904),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5906),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5908),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($590A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($590C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($590E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5910),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5912),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5914),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5916),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5918),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($591A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($591C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($591E),HL
         NOP
         NOP
         NOP
@@ -1407,37 +1411,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D900),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D902),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D904),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D906),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D908),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D90A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D90C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D90E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D910),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D912),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D914),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D916),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D918),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D91A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D91C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D91E),HL
         NOP
         NOP
         NOP
@@ -1446,37 +1450,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5900),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5902),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5904),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5906),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5908),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($590A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($590C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($590E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5910),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5912),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5914),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5916),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5918),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($591A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($591C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($591E),HL
         NOP
         NOP
         NOP
@@ -1485,37 +1489,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D900),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D902),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D904),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D906),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D908),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D90A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D90C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D90E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D910),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D912),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D914),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D916),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D918),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D91A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D91C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D91E),HL
         NOP
         NOP
         NOP
@@ -1524,37 +1528,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5920),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5922),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5924),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5926),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5928),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($592A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($592C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($592E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5930),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5932),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5934),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5936),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5938),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($593A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($593C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($593E),HL
         NOP
         NOP
         NOP
@@ -1563,37 +1567,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D920),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D922),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D924),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D926),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D928),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D92A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D92C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D92E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D930),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D932),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D934),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D936),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D938),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D93A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D93C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D93E),HL
         NOP
         NOP
         NOP
@@ -1602,37 +1606,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5920),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5922),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5924),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5926),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5928),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($592A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($592C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($592E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5930),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5932),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5934),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5936),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5938),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($593A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($593C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($593E),HL
         NOP
         NOP
         NOP
@@ -1641,37 +1645,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D920),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D922),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D924),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D926),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D928),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D92A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D92C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D92E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D930),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D932),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D934),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D936),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D938),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D93A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D93C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D93E),HL
         NOP
         NOP
         NOP
@@ -1680,37 +1684,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5940),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5942),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5944),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5946),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5948),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($594A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($594C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($594E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5950),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5952),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5954),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5956),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5958),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($595A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($595C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($595E),HL
         NOP
         NOP
         NOP
@@ -1719,37 +1723,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D940),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D942),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D944),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D946),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D948),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D94A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D94C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D94E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D950),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D952),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D954),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D956),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D958),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D95A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D95C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D95E),HL
         NOP
         NOP
         NOP
@@ -1758,37 +1762,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5940),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5942),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5944),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5946),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5948),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($594A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($594C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($594E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5950),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5952),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5954),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5956),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5958),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($595A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($595C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($595E),HL
         NOP
         NOP
         NOP
@@ -1797,37 +1801,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D940),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D942),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D944),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D946),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D948),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D94A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D94C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D94E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D950),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D952),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D954),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D956),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D958),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D95A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D95C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D95E),HL
         NOP
         NOP
         NOP
@@ -1836,37 +1840,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5960),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5962),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5964),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5966),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5968),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($596A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($596C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($596E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5970),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5972),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5974),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5976),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5978),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($597A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($597C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($597E),HL
         NOP
         NOP
         NOP
@@ -1875,37 +1879,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D960),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D962),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D964),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D966),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D968),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D96A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D96C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D96E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D970),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D972),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D974),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D976),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D978),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D97A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D97C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D97E),HL
         NOP
         NOP
         NOP
@@ -1914,37 +1918,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5960),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5962),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5964),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5966),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5968),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($596A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($596C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($596E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5970),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5972),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5974),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5976),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5978),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($597A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($597C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($597E),HL
         NOP
         NOP
         NOP
@@ -1953,37 +1957,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D960),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D962),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D964),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D966),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D968),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D96A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D96C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D96E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D970),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D972),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D974),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D976),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D978),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D97A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D97C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D97E),HL
         NOP
         NOP
         NOP
@@ -1992,37 +1996,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5980),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5982),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5984),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5986),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5988),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($598A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($598C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($598E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5990),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5992),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5994),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5996),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5998),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($599A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($599C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($599E),HL
         NOP
         NOP
         NOP
@@ -2031,37 +2035,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D980),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D982),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D984),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D986),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D988),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D98A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D98C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D98E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D990),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D992),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D994),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D996),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D998),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D99A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D99C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D99E),HL
         NOP
         NOP
         NOP
@@ -2070,37 +2074,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5980),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5982),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5984),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5986),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5988),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($598A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($598C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($598E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5990),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5992),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5994),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5996),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5998),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($599A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($599C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($599E),HL
         NOP
         NOP
         NOP
@@ -2109,37 +2113,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D980),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D982),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D984),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D986),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D988),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D98A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D98C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D98E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D990),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D992),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D994),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D996),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D998),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D99A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D99C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D99E),HL
         NOP
         NOP
         NOP
@@ -2148,37 +2152,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($59A0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($59A2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($59A4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($59A6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($59A8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($59AA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($59AC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($59AE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($59B0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($59B2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($59B4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($59B6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($59B8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($59BA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($59BC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($59BE),HL
         NOP
         NOP
         NOP
@@ -2187,37 +2191,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D9A0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D9A2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D9A4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D9A6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D9A8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D9AA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D9AC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D9AE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D9B0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D9B2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D9B4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D9B6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D9B8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D9BA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D9BC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D9BE),HL
         NOP
         NOP
         NOP
@@ -2226,37 +2230,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($59A0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($59A2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($59A4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($59A6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($59A8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($59AA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($59AC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($59AE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($59B0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($59B2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($59B4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($59B6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($59B8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($59BA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($59BC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($59BE),HL
         NOP
         NOP
         NOP
@@ -2265,37 +2269,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D9A0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D9A2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D9A4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D9A6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D9A8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D9AA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D9AC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D9AE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D9B0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D9B2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D9B4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D9B6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D9B8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D9BA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D9BC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D9BE),HL
         NOP
         NOP
         NOP
@@ -2304,37 +2308,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($59C0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($59C2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($59C4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($59C6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($59C8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($59CA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($59CC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($59CE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($59D0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($59D2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($59D4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($59D6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($59D8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($59DA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($59DC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($59DE),HL
         NOP
         NOP
         NOP
@@ -2343,37 +2347,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D9C0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D9C2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D9C4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D9C6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D9C8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D9CA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D9CC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D9CE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D9D0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D9D2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D9D4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D9D6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D9D8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D9DA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D9DC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D9DE),HL
         NOP
         NOP
         NOP
@@ -2382,37 +2386,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($59C0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($59C2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($59C4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($59C6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($59C8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($59CA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($59CC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($59CE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($59D0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($59D2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($59D4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($59D6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($59D8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($59DA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($59DC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($59DE),HL
         NOP
         NOP
         NOP
@@ -2421,37 +2425,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D9C0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D9C2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D9C4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D9C6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D9C8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D9CA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D9CC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D9CE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D9D0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D9D2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D9D4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D9D6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D9D8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D9DA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D9DC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D9DE),HL
         NOP
         NOP
         NOP
@@ -2460,37 +2464,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($59E0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($59E2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($59E4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($59E6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($59E8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($59EA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($59EC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($59EE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($59F0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($59F2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($59F4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($59F6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($59F8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($59FA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($59FC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($59FE),HL
         NOP
         NOP
         NOP
@@ -2499,37 +2503,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D9E0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D9E2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D9E4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D9E6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D9E8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D9EA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D9EC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D9EE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D9F0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D9F2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D9F4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D9F6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D9F8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D9FA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D9FC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D9FE),HL
         NOP
         NOP
         NOP
@@ -2538,37 +2542,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($59E0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($59E2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($59E4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($59E6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($59E8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($59EA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($59EC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($59EE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($59F0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($59F2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($59F4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($59F6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($59F8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($59FA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($59FC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($59FE),HL
         NOP
         NOP
         NOP
@@ -2577,37 +2581,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($D9E0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($D9E2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($D9E4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($D9E6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($D9E8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($D9EA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($D9EC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($D9EE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($D9F0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($D9F2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($D9F4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($D9F6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($D9F8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($D9FA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($D9FC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($D9FE),HL
         NOP
         NOP
         NOP
@@ -2616,37 +2620,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A00),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A02),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A04),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A06),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A08),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A0A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A0C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A0E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A10),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A12),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A14),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A16),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A18),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A1A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A1C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A1E),HL
         NOP
         NOP
         NOP
@@ -2655,37 +2659,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA00),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA02),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA04),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA06),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA08),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA0A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA0C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA0E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA10),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA12),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA14),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA16),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA18),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA1A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA1C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA1E),HL
         NOP
         NOP
         NOP
@@ -2694,37 +2698,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A00),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A02),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A04),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A06),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A08),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A0A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A0C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A0E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A10),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A12),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A14),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A16),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A18),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A1A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A1C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A1E),HL
         NOP
         NOP
         NOP
@@ -2733,37 +2737,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA00),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA02),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA04),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA06),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA08),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA0A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA0C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA0E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA10),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA12),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA14),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA16),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA18),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA1A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA1C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA1E),HL
         NOP
         NOP
         NOP
@@ -2772,37 +2776,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A20),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A22),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A24),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A26),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A28),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A2A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A2C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A2E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A30),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A32),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A34),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A36),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A38),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A3A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A3C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A3E),HL
         NOP
         NOP
         NOP
@@ -2811,37 +2815,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA20),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA22),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA24),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA26),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA28),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA2A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA2C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA2E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA30),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA32),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA34),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA36),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA38),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA3A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA3C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA3E),HL
         NOP
         NOP
         NOP
@@ -2850,37 +2854,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A20),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A22),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A24),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A26),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A28),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A2A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A2C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A2E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A30),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A32),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A34),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A36),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A38),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A3A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A3C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A3E),HL
         NOP
         NOP
         NOP
@@ -2889,37 +2893,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA20),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA22),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA24),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA26),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA28),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA2A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA2C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA2E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA30),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA32),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA34),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA36),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA38),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA3A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA3C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA3E),HL
         NOP
         NOP
         NOP
@@ -2928,37 +2932,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A40),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A42),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A44),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A46),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A48),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A4A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A4C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A4E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A50),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A52),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A54),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A56),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A58),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A5A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A5C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A5E),HL
         NOP
         NOP
         NOP
@@ -2967,37 +2971,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA40),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA42),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA44),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA46),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA48),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA4A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA4C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA4E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA50),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA52),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA54),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA56),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA58),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA5A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA5C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA5E),HL
         NOP
         NOP
         NOP
@@ -3006,37 +3010,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A40),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A42),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A44),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A46),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A48),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A4A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A4C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A4E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A50),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A52),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A54),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A56),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A58),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A5A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A5C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A5E),HL
         NOP
         NOP
         NOP
@@ -3045,37 +3049,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA40),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA42),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA44),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA46),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA48),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA4A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA4C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA4E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA50),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA52),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA54),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA56),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA58),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA5A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA5C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA5E),HL
         NOP
         NOP
         NOP
@@ -3084,37 +3088,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A60),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A62),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A64),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A66),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A68),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A6A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A6C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A6E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A70),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A72),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A74),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A76),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A78),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A7A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A7C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A7E),HL
         NOP
         NOP
         NOP
@@ -3123,37 +3127,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA60),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA62),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA64),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA66),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA68),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA6A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA6C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA6E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA70),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA72),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA74),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA76),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA78),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA7A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA7C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA7E),HL
         NOP
         NOP
         NOP
@@ -3162,37 +3166,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A60),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A62),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A64),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A66),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A68),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A6A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A6C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A6E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A70),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A72),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A74),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A76),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A78),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A7A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A7C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A7E),HL
         NOP
         NOP
         NOP
@@ -3201,37 +3205,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA60),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA62),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA64),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA66),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA68),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA6A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA6C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA6E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA70),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA72),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA74),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA76),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA78),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA7A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA7C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA7E),HL
         NOP
         NOP
         NOP
@@ -3240,37 +3244,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A80),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A82),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A84),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A86),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A88),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A8A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A8C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A8E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A90),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A92),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A94),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A96),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A98),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A9A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A9C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A9E),HL
         NOP
         NOP
         NOP
@@ -3279,37 +3283,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA80),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA82),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA84),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA86),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA88),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA8A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA8C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA8E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA90),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA92),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA94),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA96),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA98),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA9A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA9C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA9E),HL
         NOP
         NOP
         NOP
@@ -3318,37 +3322,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5A80),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5A82),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5A84),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5A86),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5A88),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5A8A),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5A8C),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5A8E),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5A90),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5A92),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5A94),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5A96),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5A98),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5A9A),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5A9C),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5A9E),HL
         NOP
         NOP
         NOP
@@ -3357,37 +3361,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DA80),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DA82),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DA84),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DA86),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DA88),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DA8A),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DA8C),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DA8E),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DA90),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DA92),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DA94),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DA96),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DA98),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DA9A),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DA9C),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DA9E),HL
         NOP
         NOP
         NOP
@@ -3396,37 +3400,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5AA0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5AA2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5AA4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5AA6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5AA8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5AAA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5AAC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5AAE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5AB0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5AB2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5AB4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5AB6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5AB8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5ABA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5ABC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5ABE),HL
         NOP
         NOP
         NOP
@@ -3435,37 +3439,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DAA0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DAA2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DAA4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DAA6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DAA8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DAAA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DAAC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DAAE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DAB0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DAB2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DAB4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DAB6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DAB8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DABA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DABC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DABE),HL
         NOP
         NOP
         NOP
@@ -3474,37 +3478,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5AA0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5AA2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5AA4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5AA6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5AA8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5AAA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5AAC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5AAE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5AB0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5AB2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5AB4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5AB6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5AB8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5ABA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5ABC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5ABE),HL
         NOP
         NOP
         NOP
@@ -3513,37 +3517,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DAA0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DAA2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DAA4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DAA6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DAA8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DAAA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DAAC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DAAE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DAB0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DAB2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DAB4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DAB6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DAB8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DABA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DABC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DABE),HL
         NOP
         NOP
         NOP
@@ -3552,37 +3556,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5AC0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5AC2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5AC4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5AC6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5AC8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5ACA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5ACC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5ACE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5AD0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5AD2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5AD4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5AD6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5AD8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5ADA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5ADC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5ADE),HL
         NOP
         NOP
         NOP
@@ -3591,37 +3595,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DAC0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DAC2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DAC4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DAC6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DAC8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DACA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DACC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DACE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DAD0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DAD2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DAD4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DAD6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DAD8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DADA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DADC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DADE),HL
         NOP
         NOP
         NOP
@@ -3630,37 +3634,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5AC0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5AC2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5AC4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5AC6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5AC8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5ACA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5ACC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5ACE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5AD0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5AD2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5AD4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5AD6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5AD8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5ADA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5ADC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5ADE),HL
         NOP
         NOP
         NOP
@@ -3669,37 +3673,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DAC0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DAC2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DAC4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DAC6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DAC8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DACA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DACC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DACE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DAD0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DAD2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DAD4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DAD6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DAD8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DADA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DADC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DADE),HL
         NOP
         NOP
         NOP
@@ -3708,37 +3712,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5AE0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5AE2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5AE4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5AE6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5AE8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5AEA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5AEC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5AEE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5AF0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5AF2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5AF4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5AF6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5AF8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5AFA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5AFC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5AFE),HL
         NOP
         NOP
         NOP
@@ -3747,37 +3751,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DAE0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DAE2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DAE4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DAE6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DAE8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DAEA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DAEC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DAEE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DAF0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DAF2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DAF4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DAF6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DAF8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DAFA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DAFC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DAFE),HL
         NOP
         NOP
         NOP
@@ -3786,37 +3790,37 @@ PurpleDelay:
         OUT     (C),D
         NOP
         POP     HL
-        LD      ($D800),HL
+        LD      ($5AE0),HL
         POP     HL
-        LD      ($D802),HL
+        LD      ($5AE2),HL
         POP     HL
-        LD      ($D804),HL
+        LD      ($5AE4),HL
         POP     HL
-        LD      ($D806),HL
+        LD      ($5AE6),HL
         POP     HL
-        LD      ($D808),HL
+        LD      ($5AE8),HL
         POP     HL
-        LD      ($D80A),HL
+        LD      ($5AEA),HL
         POP     HL
-        LD      ($D80C),HL
+        LD      ($5AEC),HL
         POP     HL
-        LD      ($D80E),HL
+        LD      ($5AEE),HL
         POP     HL
-        LD      ($D810),HL
+        LD      ($5AF0),HL
         POP     HL
-        LD      ($D812),HL
+        LD      ($5AF2),HL
         POP     HL
-        LD      ($D814),HL
+        LD      ($5AF4),HL
         POP     HL
-        LD      ($D816),HL
+        LD      ($5AF6),HL
         POP     HL
-        LD      ($D818),HL
+        LD      ($5AF8),HL
         POP     HL
-        LD      ($D81A),HL
+        LD      ($5AFA),HL
         POP     HL
-        LD      ($D81C),HL
+        LD      ($5AFC),HL
         POP     HL
-        LD      ($D81E),HL
+        LD      ($5AFE),HL
         NOP
         NOP
         NOP
@@ -3825,37 +3829,37 @@ PurpleDelay:
         OUT     (C),E
         NOP
         POP     HL
-        LD      ($5800),HL
+        LD      ($DAE0),HL
         POP     HL
-        LD      ($5802),HL
+        LD      ($DAE2),HL
         POP     HL
-        LD      ($5804),HL
+        LD      ($DAE4),HL
         POP     HL
-        LD      ($5806),HL
+        LD      ($DAE6),HL
         POP     HL
-        LD      ($5808),HL
+        LD      ($DAE8),HL
         POP     HL
-        LD      ($580A),HL
+        LD      ($DAEA),HL
         POP     HL
-        LD      ($580C),HL
+        LD      ($DAEC),HL
         POP     HL
-        LD      ($580E),HL
+        LD      ($DAEE),HL
         POP     HL
-        LD      ($5810),HL
+        LD      ($DAF0),HL
         POP     HL
-        LD      ($5812),HL
+        LD      ($DAF2),HL
         POP     HL
-        LD      ($5814),HL
+        LD      ($DAF4),HL
         POP     HL
-        LD      ($5816),HL
+        LD      ($DAF6),HL
         POP     HL
-        LD      ($5818),HL
+        LD      ($DAF8),HL
         POP     HL
-        LD      ($581A),HL
+        LD      ($DAFA),HL
         POP     HL
-        LD      ($581C),HL
+        LD      ($DAFC),HL
         POP     HL
-        LD      ($581E),HL
+        LD      ($DAFE),HL
         NOP
         NOP
         NOP
