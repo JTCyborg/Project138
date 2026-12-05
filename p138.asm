@@ -496,7 +496,7 @@ InterruptHandler16:
 
         ; Pentagon upper-border calibration; preserve BC for port 7FFD.
         LD      HL,685
-PurpleDelay:
+PurpleDelay16:
         DEC     HL
         LD      A,H
         OR      L
