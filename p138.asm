@@ -186,7 +186,6 @@ FillCheckerLine:
 FillCheckerByte:
         LD      (HL),A
         INC     HL
-        CPL
         DJNZ    FillCheckerByte
         POP     BC
         DJNZ    FillCheckerLine
