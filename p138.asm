@@ -69,4 +69,43 @@ BorderColor:
 
 ProgramEnd:
 
+; =========================================================================
+; TR-DOS BASIC autostart loader.
+; Loads P138MAIN.C at 8000h and starts it.
+; Keep the disk filename exactly "boot.B" (uppercase extension).
+; =========================================================================
+        ORG     $B000
+CLEAR       EQU $FD
+LOAD        EQU $EF
+CODE        EQU $AF
+REM         EQU $EA
+RANDOMIZE   EQU $F9
+USR         EQU $C0
+
+basic_loader:
+        DB      0,10
+        DW      l10_len
+l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
+l10_len EQU     $-l10
+
+        DB      0,20
+        DW      l20_len
+l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
+        DW      15619
+        DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
+l20_len EQU     $-l20
+
+        DB      0,30
+        DW      l30_len
+l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
+        DW      32768
+        DB      $0D
+l30_len EQU     $-l30
+
+        DB      $80
+basic_loader_end:
+
+        SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+        SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+
 1454
