@@ -5,12 +5,14 @@ InterruptHandler: EQU 0x00008201
 InterruptWait: EQU 0x00008020
 LOAD: EQU 0x000000EF
 PrintStartup: EQU 0x0000800B
-ProgramEnd: EQU 0x00008216
+ProgramEnd: EQU 0x00008231
 ProgramStart: EQU 0x00008000
-PurpleDelay: EQU 0x00008209
+PurpleDelay: EQU 0x0000820D
 RANDOMIZE: EQU 0x000000F9
 REM: EQU 0x000000EA
+RasterDelay: EQU 0x0000822F
 StartupMessage: EQU 0x00008023
+StoreRasterDelay: EQU 0x00008225
 USR: EQU 0x000000C0
 basic_loader: EQU 0x0000B000
 basic_loader_end: EQU 0x0000B052
