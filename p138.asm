@@ -109,17 +109,11 @@ SwitchTo32Colours:
         OR      A
         JR      NZ,InterruptWait
 
-        ; Stage 3: prepare two complete, stable colour pages.
-        ; Bank 5 carries the first colour of each pair; bank 7 carries
-        ; the second. The interrupt handler will swap the displayed page
-        ; once per frame, producing temporal /2 colour mixing without
-        ; any mid-frame page changes or horizontal raster stripes.
+        ; Stage 3: prepare both colour pages for the full-screen MC 2x8
+        ; raster engine. The handler switches screens during the raster.
         DI
         LD      A,1
         LD      (Mode32Flag),A
-        XOR     A
-        LD      (FramePage),A
-
         ; Map bank 7 at C000 and fill all 24 attribute rows on screen 7.
         LD      BC,32765
         LD      A,7
