@@ -158,7 +158,7 @@ StartupMessage:
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
         DB      "8 COLOUR RASTER TEST",13
-        DB      "SPACE: 16, THEN 32 MIXED PAIRS",13
+        DB      "SPACE: 16, THEN FULL-SCREEN MC 2X8",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -173,11 +173,8 @@ InterruptHandler:
         PUSH    HL
         LD      (SavedSP),SP
 
-        ; Stage 3 uses whole-frame page alternation. Earlier stages retain
-        ; the calibrated 2-line raster engine below.
-        LD      A,(Mode32Flag)
-        OR      A
-        JP      NZ,FrameMixInterrupt
+        ; All stages use the classic full-screen MC 2x8 raster engine.
+        ; The screen pages are switched every two raster lines below.
 
         ; Start raster synchronisation and prepare the POP-LD stream.
         LD      A,3
@@ -3948,20 +3945,8 @@ PurpleDelay:
         NOP
         NOP
 
-FrameMixInterrupt:
-        ; Toggle the displayed screen once per vertical interrupt.
-        LD      A,(FramePage)
-        XOR     1
-        LD      (FramePage),A
-        LD      BC,32765
-        OR      A
-        LD      A,23
-        JR      Z,FrameMixSelect
-        LD      A,31
-FrameMixSelect:
-        OUT     (C),A
-
-        ; Restore the interrupted stack and registers.
+        ; The raster engine ends on screen 5. Restore the interrupted
+        ; stack and registers; do not add a whole-frame page toggle.
         LD      SP,(SavedSP)
         POP     HL
         POP     DE
@@ -3976,9 +3961,6 @@ Mode16Flag:
         DB      0
 Mode32Flag:
         DB      0
-FramePage:
-        DB      0
-
 ; Sixteen Spectrum attribute colour entries: normal 0-7, then bright 0-7.
 ; Each entry occupies two adjacent attribute cells (16 vertical bands).
 ; Bright black is included as an attribute entry, although it looks black.
@@ -3986,10 +3968,8 @@ MCData16Pattern:
         DB      0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7
         DB      64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71
 
-; 32 temporal colour pairs. Screen 5 (page A) cycles through INK 0-7;
-; screen 7 (page B) holds each of INK 0-3 for eight columns. The ordered
-; pairs (A,B) are all 8x4 = 32 combinations. The complete pages are shown
-; on alternating frames, so the mixture is temporal (/2), not striped.
+; Colour data for the full-screen MC 2x8 raster engine. Screen 5 and
+; screen 7 are alternated every two raster lines, not once per frame.
 MCData32PatternA:
         DB      0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7
         DB      0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7
