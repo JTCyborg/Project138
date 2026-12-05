@@ -209,14 +209,23 @@ InterruptHandlerStage3:
         PUSH    DE
         PUSH    HL
 
-        ; Pentagon frame sync. Select screen 5 for the upper half.
-        LD      A,3
-        OUT     ($FE),A
+        ; Alternate the displayed page once per frame.
+        ; FramePageFlag=0 selects screen 5 (7FFD=23), =1 selects
+        ; screen 7 (7FFD=31). This makes the lower-half attribute
+        ; difference flicker at the frame rate; the upper half stays equal.
         LD      BC,32765
-        LD      A,23
+        LD      A,(FramePageFlag)
+        XOR     1
+        LD      (FramePageFlag),A
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        OR      23
         OUT     (C),A
 
-        ; Align to the active display, using the established Pentagon delay.
+        ; Keep the established Pentagon frame/active-display calibration.
+        LD      A,3
+        OUT     ($FE),A
         LD      HL,685
 PurpleDelay:
         DEC     HL
@@ -225,253 +234,6 @@ PurpleDelay:
         JR      NZ,PurpleDelay
         LD      A,4
         OUT     ($FE),A
-
-        ; 48 * 448 T-states = 96 raster lines.
-        ; No page alternation inside either half.
-        LD      B,26
-HalfLineDelay0:
-        NOP
-        DJNZ    HalfLineDelay0
-        NOP
-        LD      B,26
-HalfLineDelay1:
-        NOP
-        DJNZ    HalfLineDelay1
-        NOP
-        LD      B,26
-HalfLineDelay2:
-        NOP
-        DJNZ    HalfLineDelay2
-        NOP
-        LD      B,26
-HalfLineDelay3:
-        NOP
-        DJNZ    HalfLineDelay3
-        NOP
-        LD      B,26
-HalfLineDelay4:
-        NOP
-        DJNZ    HalfLineDelay4
-        NOP
-        LD      B,26
-HalfLineDelay5:
-        NOP
-        DJNZ    HalfLineDelay5
-        NOP
-        LD      B,26
-HalfLineDelay6:
-        NOP
-        DJNZ    HalfLineDelay6
-        NOP
-        LD      B,26
-HalfLineDelay7:
-        NOP
-        DJNZ    HalfLineDelay7
-        NOP
-        LD      B,26
-HalfLineDelay8:
-        NOP
-        DJNZ    HalfLineDelay8
-        NOP
-        LD      B,26
-HalfLineDelay9:
-        NOP
-        DJNZ    HalfLineDelay9
-        NOP
-        LD      B,26
-HalfLineDelay10:
-        NOP
-        DJNZ    HalfLineDelay10
-        NOP
-        LD      B,26
-HalfLineDelay11:
-        NOP
-        DJNZ    HalfLineDelay11
-        NOP
-        LD      B,26
-HalfLineDelay12:
-        NOP
-        DJNZ    HalfLineDelay12
-        NOP
-        LD      B,26
-HalfLineDelay13:
-        NOP
-        DJNZ    HalfLineDelay13
-        NOP
-        LD      B,26
-HalfLineDelay14:
-        NOP
-        DJNZ    HalfLineDelay14
-        NOP
-        LD      B,26
-HalfLineDelay15:
-        NOP
-        DJNZ    HalfLineDelay15
-        NOP
-        LD      B,26
-HalfLineDelay16:
-        NOP
-        DJNZ    HalfLineDelay16
-        NOP
-        LD      B,26
-HalfLineDelay17:
-        NOP
-        DJNZ    HalfLineDelay17
-        NOP
-        LD      B,26
-HalfLineDelay18:
-        NOP
-        DJNZ    HalfLineDelay18
-        NOP
-        LD      B,26
-HalfLineDelay19:
-        NOP
-        DJNZ    HalfLineDelay19
-        NOP
-        LD      B,26
-HalfLineDelay20:
-        NOP
-        DJNZ    HalfLineDelay20
-        NOP
-        LD      B,26
-HalfLineDelay21:
-        NOP
-        DJNZ    HalfLineDelay21
-        NOP
-        LD      B,26
-HalfLineDelay22:
-        NOP
-        DJNZ    HalfLineDelay22
-        NOP
-        LD      B,26
-HalfLineDelay23:
-        NOP
-        DJNZ    HalfLineDelay23
-        NOP
-        LD      B,26
-HalfLineDelay24:
-        NOP
-        DJNZ    HalfLineDelay24
-        NOP
-        LD      B,26
-HalfLineDelay25:
-        NOP
-        DJNZ    HalfLineDelay25
-        NOP
-        LD      B,26
-HalfLineDelay26:
-        NOP
-        DJNZ    HalfLineDelay26
-        NOP
-        LD      B,26
-HalfLineDelay27:
-        NOP
-        DJNZ    HalfLineDelay27
-        NOP
-        LD      B,26
-HalfLineDelay28:
-        NOP
-        DJNZ    HalfLineDelay28
-        NOP
-        LD      B,26
-HalfLineDelay29:
-        NOP
-        DJNZ    HalfLineDelay29
-        NOP
-        LD      B,26
-HalfLineDelay30:
-        NOP
-        DJNZ    HalfLineDelay30
-        NOP
-        LD      B,26
-HalfLineDelay31:
-        NOP
-        DJNZ    HalfLineDelay31
-        NOP
-        LD      B,26
-HalfLineDelay32:
-        NOP
-        DJNZ    HalfLineDelay32
-        NOP
-        LD      B,26
-HalfLineDelay33:
-        NOP
-        DJNZ    HalfLineDelay33
-        NOP
-        LD      B,26
-HalfLineDelay34:
-        NOP
-        DJNZ    HalfLineDelay34
-        NOP
-        LD      B,26
-HalfLineDelay35:
-        NOP
-        DJNZ    HalfLineDelay35
-        NOP
-        LD      B,26
-HalfLineDelay36:
-        NOP
-        DJNZ    HalfLineDelay36
-        NOP
-        LD      B,26
-HalfLineDelay37:
-        NOP
-        DJNZ    HalfLineDelay37
-        NOP
-        LD      B,26
-HalfLineDelay38:
-        NOP
-        DJNZ    HalfLineDelay38
-        NOP
-        LD      B,26
-HalfLineDelay39:
-        NOP
-        DJNZ    HalfLineDelay39
-        NOP
-        LD      B,26
-HalfLineDelay40:
-        NOP
-        DJNZ    HalfLineDelay40
-        NOP
-        LD      B,26
-HalfLineDelay41:
-        NOP
-        DJNZ    HalfLineDelay41
-        NOP
-        LD      B,26
-HalfLineDelay42:
-        NOP
-        DJNZ    HalfLineDelay42
-        NOP
-        LD      B,26
-HalfLineDelay43:
-        NOP
-        DJNZ    HalfLineDelay43
-        NOP
-        LD      B,26
-HalfLineDelay44:
-        NOP
-        DJNZ    HalfLineDelay44
-        NOP
-        LD      B,26
-HalfLineDelay45:
-        NOP
-        DJNZ    HalfLineDelay45
-        NOP
-        LD      B,26
-HalfLineDelay46:
-        NOP
-        DJNZ    HalfLineDelay46
-        NOP
-        LD      B,26
-HalfLineDelay47:
-        NOP
-        DJNZ    HalfLineDelay47
-        NOP
-
-        ; One page switch at the exact half-screen boundary.
-        LD      A,31
-        OUT     (C),A
 
         POP     HL
         POP     DE
@@ -4274,6 +4036,8 @@ SavedSP:
 Mode16Flag:
         DB      0
 Mode32Flag:
+        DB      0
+FramePageFlag:
         DB      0
 ; Sixteen Spectrum attribute colour entries: normal 0-7, then bright 0-7.
 ; Each entry occupies two adjacent attribute cells (16 vertical bands).
