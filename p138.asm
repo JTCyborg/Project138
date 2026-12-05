@@ -1,10 +1,13 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 RASTER POSITION TEST
+; PROJECT138 — PENTAGON 1024 SINGLE-CELL MULTICOLOR TIMING TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; At each IM 2 interrupt the border becomes purple (color 3).
-; After a fixed delay the border becomes green (color 4).
-; This produces a narrow purple band at the top, followed by green.
+; The first attribute cell is prepared as a solid INK block.
+; At each IM 2 interrupt its attribute is restored to blue (INK=1).
+; Around the top of the active display, the border changes to green.
+; Approximately one raster line later the attribute changes to red (INK=2).
+; Expected result: the first scanline of the 8x8 cell is blue, the remaining
+; scanlines are red. This is a timing probe, not a full-screen multicolor yet.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
@@ -23,10 +26,25 @@ ProgramStart:
 PrintStartup:
         LD      A,(HL)
         OR      A
-        JR      Z,InstallIM2
+        JR      Z,PrepareAttributeCell
         RST     $10
         INC     HL
         JR      PrintStartup
+
+; Make the first 8x8 pixel cell solid INK.
+; Spectrum bitmap scanlines for character row zero are 100h apart.
+PrepareAttributeCell:
+        LD      HL,$4000
+        LD      DE,$0100
+        LD      B,8
+FillAttributeCell:
+        LD      (HL),$FF
+        ADD     HL,DE
+        DJNZ    FillAttributeCell
+
+        ; INK=1 (blue), PAPER=0 (black), normal brightness.
+        LD      A,1
+        LD      ($5800),A
 
 InstallIM2:
         LD      HL,InterruptHandler
@@ -45,8 +63,8 @@ StartupMessage:
         DB      "PROJECT138",13
         DB      "PENTAGON 1024",13,13
         DB      "TR-DOS BOOT OK",13
-        DB      "INT-TO-RASTER TEST",13
-        DB      "PURPLE THEN GREEN",13
+        DB      "SINGLE-CELL MC TEST",13
+        DB      "BLUE THEN RED",13
         DB      0
 
 ; IM 2 vector for I=$81 and interrupt bus byte FFh.
@@ -60,37 +78,35 @@ InterruptHandler:
         PUSH    DE
         PUSH    HL
 
-        ; Start the frame marker in purple.
+        ; Frame marker and restore the original attribute before active video.
         LD      A,3
         OUT     ($FE),A
+        LD      A,1
+        LD      ($5800),A
 
-        ; Variable delay. One loop iteration is approximately 26 T-states.
-        LD      BC,(RasterDelay)
+        ; Calibrated INT-to-top-of-display delay (686 iterations).
+        LD      BC,686
 PurpleDelay:
         DEC     BC
         LD      A,B
         OR      C
         JR      NZ,PurpleDelay
 
-        ; Continue with green for the rest of the frame.
+        ; Border marker at the calibrated display boundary.
         LD      A,4
         OUT     ($FE),A
 
-        ; Advance by 8 counts. Keep the incremented value intact
-        ; unless it reaches the upper limit (750).
-        LD      HL,(RasterDelay)
-        LD      DE,8
-        ADD     HL,DE
-        LD      A,H
-        CP      2
-        JP      NZ,StoreRasterDelay
-        LD      A,L
-        CP      $EE             ; 750 decimal
-        JP      C,StoreRasterDelay
-        LD      HL,686
+        ; Move approximately one raster line into the active display.
+        LD      BC,8
+RasterOffset:
+        DEC     BC
+        LD      A,B
+        OR      C
+        JR      NZ,RasterOffset
 
-StoreRasterDelay:
-        LD      (RasterDelay),HL
+        ; Change the first attribute cell from blue to red.
+        LD      A,2
+        LD      ($5800),A
 
         POP     HL
         POP     DE
@@ -98,10 +114,6 @@ StoreRasterDelay:
         POP     AF
         EI
         RETI
-
-RasterDelay:
-        DW      686
-
 
 ProgramEnd:
 
@@ -143,5 +155,3 @@ basic_loader_end:
 
         SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
         SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-
-1454
