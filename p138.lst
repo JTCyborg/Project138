@@ -19,7 +19,7 @@
   18  8004 3E 04                LD      A,4
   19  8006 D3 FE                OUT     ($FE),A
   20  8008
-  21  8008 21 F8 80             LD      HL,StartupMessage
+  21  8008 21 F9 80             LD      HL,StartupMessage
   22  800B              PrintStartup:
   23  800B 7E                   LD      A,(HL)
   24  800C B7                   OR      A
@@ -168,41 +168,40 @@
  167  80F1 3E 17                LD      A,23
  168  80F3 ED 79                OUT     (C),A
  169  80F5 FB                   EI
-p138.asm(170): error: [JR] Target out of range (-151)
- 170  80F6 18 00                JR      InterruptWait
- 171  80F8
- 172  80F8              StartupMessage:
- 173  80F8 0D 0D                DB      13,13
- 174  80FA 50 52 4F 4A          DB      "PROJECT138",13
- 174  80FE 45 43 54 31
- 174  8102 33 38 0D
- 175  8105 50 45 4E 54          DB      "PENTAGON 1024",13,13
- 175  8109 41 47 4F 4E
- 175  810D 20 31 30 32
- 175  8111 34 0D 0D
- 176  8114 54 52 2D 44          DB      "TR-DOS BOOT OK",13
- 176  8118 4F 53 20 42
- 176  811C 4F 4F 54 20
- 176  8120 4F 4B 0D
- 177  8123 38 20 43 4F          DB      "8 COLOUR RASTER TEST",13
- 177  8127 4C 4F 55 52
- 177  812B 20 52 41 53
- 177  812F 54 45 52 20
- 177  8133 54 45 53 54
- 177  8137 0D
- 178  8138 53 50 41 43          DB      "SPACE: 16, THEN FULL-SCREEN MC 2X8",13
- 178  813C 45 3A 20 31
- 178  8140 36 2C 20 54
- 178  8144 48 45 4E 20
- 178  8148 46 55 4C 4C
- 178  814C 2D 53 43 52
- 178  8150 45 45 4E 20
- 178  8154 4D 43 20 32
- 178  8158 58 38 0D
- 179  815B 00                   DB      0
- 180  815C
- 181  815C              ; IM 2 vector for I=$81 and interrupt bus byte FFh.
- 182  815C                      ORG     $81FF
+ 170  80F6 C3 61 80             JP      InterruptWait
+ 171  80F9
+ 172  80F9              StartupMessage:
+ 173  80F9 0D 0D                DB      13,13
+ 174  80FB 50 52 4F 4A          DB      "PROJECT138",13
+ 174  80FF 45 43 54 31
+ 174  8103 33 38 0D
+ 175  8106 50 45 4E 54          DB      "PENTAGON 1024",13,13
+ 175  810A 41 47 4F 4E
+ 175  810E 20 31 30 32
+ 175  8112 34 0D 0D
+ 176  8115 54 52 2D 44          DB      "TR-DOS BOOT OK",13
+ 176  8119 4F 53 20 42
+ 176  811D 4F 4F 54 20
+ 176  8121 4F 4B 0D
+ 177  8124 38 20 43 4F          DB      "8 COLOUR RASTER TEST",13
+ 177  8128 4C 4F 55 52
+ 177  812C 20 52 41 53
+ 177  8130 54 45 52 20
+ 177  8134 54 45 53 54
+ 177  8138 0D
+ 178  8139 53 50 41 43          DB      "SPACE: 16, THEN FULL-SCREEN MC 2X8",13
+ 178  813D 45 3A 20 31
+ 178  8141 36 2C 20 54
+ 178  8145 48 45 4E 20
+ 178  8149 46 55 4C 4C
+ 178  814D 2D 53 43 52
+ 178  8151 45 45 4E 20
+ 178  8155 4D 43 20 32
+ 178  8159 58 38 0D
+ 179  815C 00                   DB      0
+ 180  815D
+ 181  815D              ; IM 2 vector for I=$81 and interrupt bus byte FFh.
+ 182  815D                      ORG     $81FF
  183  81FF 01 82                DW      InterruptHandler
  184  8201
  185  8201                      ORG     $8201
