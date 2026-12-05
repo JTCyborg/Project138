@@ -114,45 +114,45 @@ SwitchTo32Colours:
         DI
         LD      A,1
         LD      (Mode32Flag),A
-        ; Replace the active raster stream with the dedicated 32-pair test.
-        LD      HL,MCData32Stream
+        ; Build 96 two-line raster slots. The first 48 slots (upper
+        ; 96 lines) use the exact 16-colour layout from test 2 on both
+        ; alternating pages. The last 48 slots use the same 16 colours
+        ; with a rotated attribute order, only in the lower half.
         LD      DE,MCData
-        LD      BC,3072
+        LD      B,48
+FillTop16Slots:
+        PUSH    BC
+        LD      HL,MCData16Pattern
+        LD      BC,32
+        LDIR
+        POP     BC
+        DJNZ    FillTop16Slots
+
+        LD      B,48
+FillBottom16Slots:
+        PUSH    BC
+        LD      HL,MCData16PatternBottom
+        LD      BC,32
+        LDIR
+        POP     BC
+        DJNZ    FillBottom16Slots
+
+        ; Keep the original solid bitmap from test 2 on both pages.
+        ; $FF selects INK, so the 16 palette entries remain clearly visible.
+        LD      HL,$4000
+        LD      DE,$4001
+        LD      BC,$17FF
+        LD      (HL),$FF
         LDIR
 
-        ; Build a shared 4x4 checker bitmap so INK and PAPER are both
-        ; visible in every attribute cell.
-        LD      HL,$4000
-        CALL    FillCheckerBitmap
-
-        ; Screen 7 receives the identical checker bitmap.
         LD      BC,32765
         LD      A,7
         OUT     (C),A
         LD      HL,$C000
-        CALL    FillCheckerBitmap
-
-        ; Fill all 24 attribute rows on screen 7.
-        LD      DE,$D800
-        LD      B,24
-Fill32PageB:
-        PUSH    BC
-        LD      HL,MCData32PatternB
-        LD      BC,32
+        LD      DE,$C001
+        LD      BC,$17FF
+        LD      (HL),$FF
         LDIR
-        POP     BC
-        DJNZ    Fill32PageB
-
-        ; Fill all 24 attribute rows on screen 5.
-        LD      DE,$5800
-        LD      B,24
-Fill32PageA:
-        PUSH    BC
-        LD      HL,MCData32PatternA
-        LD      BC,32
-        LDIR
-        POP     BC
-        DJNZ    Fill32PageA
 
         ; Start from screen 5; both pages remain mapped to bank 7 at C000.
         LD      BC,32765
@@ -160,39 +160,6 @@ Fill32PageA:
         OUT     (C),A
         EI
         JP      InterruptWait
-
-; Fill a 256x192 4x4 checker in Spectrum's non-linear bitmap layout.
-; The line table changes the vertical phase every four scanlines.
-; CPL changes the horizontal phase after each 8-pixel bitmap byte.
-FillCheckerBitmap:
-        PUSH    IX
-        PUSH    IY
-        PUSH    HL
-        POP     IY
-        LD      IX,CheckerLineTable
-        LD      B,192
-FillCheckerLine:
-        PUSH    BC
-        LD      L,(IX+0)
-        LD      H,(IX+1)
-        LD      A,(IX+2)
-        INC     IX
-        INC     IX
-        INC     IX
-        PUSH    IY
-        POP     DE
-        ADD     HL,DE
-        LD      B,32
-FillCheckerByte:
-        LD      (HL),A
-        INC     HL
-        CPL
-        DJNZ    FillCheckerByte
-        POP     BC
-        DJNZ    FillCheckerLine
-        POP     IY
-        POP     IX
-        RET
 
 
 StartupMessage:
@@ -4011,25 +3978,11 @@ MCData16Pattern:
         DB      0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7
         DB      64,64,65,65,66,66,67,67,68,68,69,69,70,70,71,71
 
-; Colour data for the full-screen MC 2x8 raster engine. Screen 5 and
-; screen 7 are alternated every two raster lines, not once per frame.
-; Two complete 16-attribute palettes for the SAME bitmap.
-; Both pages contain normal 0..7 and BRIGHT 0..7.
-; Page B uses a different INK/PAPER pairing of those same 16 colours.
-; Two full attribute tables for one shared checker-pattern bitmap.
-; Each page uses all eight normal and all eight BRIGHT colours as INK/PAPER.
-; Page B advances PAPER by one colour while retaining the same 16-colour set.
-; The bitmap is $AA, so every cell visibly uses both attribute colours.
-MCData32PatternA:
-        DB      8,17,26,35,44,53,62,7
-        DB      72,81,90,99,108,117,126,71
-        DB      8,17,26,35,44,53,62,7
-        DB      72,81,90,99,108,117,126,71
-MCData32PatternB:
-        DB      16,25,34,43,52,61,6,15
-        DB      80,89,98,107,116,125,70,79
-        DB      16,25,34,43,52,61,6,15
-        DB      80,89,98,107,116,125,70,79
+; Test 3 reuses the exact 16-colour attribute layout from test 2.
+; The lower half keeps the same 16 colours but rotates their column order.
+MCData16PatternBottom:
+        DB      4,4,5,5,6,6,7,7,0,0,1,1,2,2,3,3
+        DB      68,68,69,69,70,70,71,71,64,64,65,65,66,66,67,67
 
 ; 96 raster slots are divided into four 24-slot test bands.
 ; Each 8-pixel column shows a colour pair across the alternating screens:
@@ -4266,395 +4219,6 @@ MCData32Stream:
         DB      16,25,34,43,52,61,6,15,80,89,98,107,116,125,70,79,16,25,34,43,52,61,6,15,80,89,98,107,116,125,70,79
         DB      8,17,26,35,44,53,62,7,72,81,90,99,108,117,126,71,8,17,26,35,44,53,62,7,72,81,90,99,108,117,126,71
         DB      16,25,34,43,52,61,6,15,80,89,98,107,116,125,70,79,16,25,34,43,52,61,6,15,80,89,98,107,116,125,70,79
-; Per-scanline Spectrum bitmap offsets:
-; ((y AND C0h)<<5) | ((y AND 07h)<<8) | ((y AND 38h)<<2).
-CheckerLineTable:
-        DW      $0000
-        DB      $F0
-        DW      $0100
-        DB      $F0
-        DW      $0200
-        DB      $F0
-        DW      $0300
-        DB      $F0
-        DW      $0400
-        DB      $0F
-        DW      $0500
-        DB      $0F
-        DW      $0600
-        DB      $0F
-        DW      $0700
-        DB      $0F
-        DW      $0020
-        DB      $F0
-        DW      $0120
-        DB      $F0
-        DW      $0220
-        DB      $F0
-        DW      $0320
-        DB      $F0
-        DW      $0420
-        DB      $0F
-        DW      $0520
-        DB      $0F
-        DW      $0620
-        DB      $0F
-        DW      $0720
-        DB      $0F
-        DW      $0040
-        DB      $F0
-        DW      $0140
-        DB      $F0
-        DW      $0240
-        DB      $F0
-        DW      $0340
-        DB      $F0
-        DW      $0440
-        DB      $0F
-        DW      $0540
-        DB      $0F
-        DW      $0640
-        DB      $0F
-        DW      $0740
-        DB      $0F
-        DW      $0060
-        DB      $F0
-        DW      $0160
-        DB      $F0
-        DW      $0260
-        DB      $F0
-        DW      $0360
-        DB      $F0
-        DW      $0460
-        DB      $0F
-        DW      $0560
-        DB      $0F
-        DW      $0660
-        DB      $0F
-        DW      $0760
-        DB      $0F
-        DW      $0080
-        DB      $F0
-        DW      $0180
-        DB      $F0
-        DW      $0280
-        DB      $F0
-        DW      $0380
-        DB      $F0
-        DW      $0480
-        DB      $0F
-        DW      $0580
-        DB      $0F
-        DW      $0680
-        DB      $0F
-        DW      $0780
-        DB      $0F
-        DW      $00A0
-        DB      $F0
-        DW      $01A0
-        DB      $F0
-        DW      $02A0
-        DB      $F0
-        DW      $03A0
-        DB      $F0
-        DW      $04A0
-        DB      $0F
-        DW      $05A0
-        DB      $0F
-        DW      $06A0
-        DB      $0F
-        DW      $07A0
-        DB      $0F
-        DW      $00C0
-        DB      $F0
-        DW      $01C0
-        DB      $F0
-        DW      $02C0
-        DB      $F0
-        DW      $03C0
-        DB      $F0
-        DW      $04C0
-        DB      $0F
-        DW      $05C0
-        DB      $0F
-        DW      $06C0
-        DB      $0F
-        DW      $07C0
-        DB      $0F
-        DW      $00E0
-        DB      $F0
-        DW      $01E0
-        DB      $F0
-        DW      $02E0
-        DB      $F0
-        DW      $03E0
-        DB      $F0
-        DW      $04E0
-        DB      $0F
-        DW      $05E0
-        DB      $0F
-        DW      $06E0
-        DB      $0F
-        DW      $07E0
-        DB      $0F
-        DW      $0800
-        DB      $F0
-        DW      $0900
-        DB      $F0
-        DW      $0A00
-        DB      $F0
-        DW      $0B00
-        DB      $F0
-        DW      $0C00
-        DB      $0F
-        DW      $0D00
-        DB      $0F
-        DW      $0E00
-        DB      $0F
-        DW      $0F00
-        DB      $0F
-        DW      $0820
-        DB      $F0
-        DW      $0920
-        DB      $F0
-        DW      $0A20
-        DB      $F0
-        DW      $0B20
-        DB      $F0
-        DW      $0C20
-        DB      $0F
-        DW      $0D20
-        DB      $0F
-        DW      $0E20
-        DB      $0F
-        DW      $0F20
-        DB      $0F
-        DW      $0840
-        DB      $F0
-        DW      $0940
-        DB      $F0
-        DW      $0A40
-        DB      $F0
-        DW      $0B40
-        DB      $F0
-        DW      $0C40
-        DB      $0F
-        DW      $0D40
-        DB      $0F
-        DW      $0E40
-        DB      $0F
-        DW      $0F40
-        DB      $0F
-        DW      $0860
-        DB      $F0
-        DW      $0960
-        DB      $F0
-        DW      $0A60
-        DB      $F0
-        DW      $0B60
-        DB      $F0
-        DW      $0C60
-        DB      $0F
-        DW      $0D60
-        DB      $0F
-        DW      $0E60
-        DB      $0F
-        DW      $0F60
-        DB      $0F
-        DW      $0880
-        DB      $F0
-        DW      $0980
-        DB      $F0
-        DW      $0A80
-        DB      $F0
-        DW      $0B80
-        DB      $F0
-        DW      $0C80
-        DB      $0F
-        DW      $0D80
-        DB      $0F
-        DW      $0E80
-        DB      $0F
-        DW      $0F80
-        DB      $0F
-        DW      $08A0
-        DB      $F0
-        DW      $09A0
-        DB      $F0
-        DW      $0AA0
-        DB      $F0
-        DW      $0BA0
-        DB      $F0
-        DW      $0CA0
-        DB      $0F
-        DW      $0DA0
-        DB      $0F
-        DW      $0EA0
-        DB      $0F
-        DW      $0FA0
-        DB      $0F
-        DW      $08C0
-        DB      $F0
-        DW      $09C0
-        DB      $F0
-        DW      $0AC0
-        DB      $F0
-        DW      $0BC0
-        DB      $F0
-        DW      $0CC0
-        DB      $0F
-        DW      $0DC0
-        DB      $0F
-        DW      $0EC0
-        DB      $0F
-        DW      $0FC0
-        DB      $0F
-        DW      $08E0
-        DB      $F0
-        DW      $09E0
-        DB      $F0
-        DW      $0AE0
-        DB      $F0
-        DW      $0BE0
-        DB      $F0
-        DW      $0CE0
-        DB      $0F
-        DW      $0DE0
-        DB      $0F
-        DW      $0EE0
-        DB      $0F
-        DW      $0FE0
-        DB      $0F
-        DW      $1000
-        DB      $F0
-        DW      $1100
-        DB      $F0
-        DW      $1200
-        DB      $F0
-        DW      $1300
-        DB      $F0
-        DW      $1400
-        DB      $0F
-        DW      $1500
-        DB      $0F
-        DW      $1600
-        DB      $0F
-        DW      $1700
-        DB      $0F
-        DW      $1020
-        DB      $F0
-        DW      $1120
-        DB      $F0
-        DW      $1220
-        DB      $F0
-        DW      $1320
-        DB      $F0
-        DW      $1420
-        DB      $0F
-        DW      $1520
-        DB      $0F
-        DW      $1620
-        DB      $0F
-        DW      $1720
-        DB      $0F
-        DW      $1040
-        DB      $F0
-        DW      $1140
-        DB      $F0
-        DW      $1240
-        DB      $F0
-        DW      $1340
-        DB      $F0
-        DW      $1440
-        DB      $0F
-        DW      $1540
-        DB      $0F
-        DW      $1640
-        DB      $0F
-        DW      $1740
-        DB      $0F
-        DW      $1060
-        DB      $F0
-        DW      $1160
-        DB      $F0
-        DW      $1260
-        DB      $F0
-        DW      $1360
-        DB      $F0
-        DW      $1460
-        DB      $0F
-        DW      $1560
-        DB      $0F
-        DW      $1660
-        DB      $0F
-        DW      $1760
-        DB      $0F
-        DW      $1080
-        DB      $F0
-        DW      $1180
-        DB      $F0
-        DW      $1280
-        DB      $F0
-        DW      $1380
-        DB      $F0
-        DW      $1480
-        DB      $0F
-        DW      $1580
-        DB      $0F
-        DW      $1680
-        DB      $0F
-        DW      $1780
-        DB      $0F
-        DW      $10A0
-        DB      $F0
-        DW      $11A0
-        DB      $F0
-        DW      $12A0
-        DB      $F0
-        DW      $13A0
-        DB      $F0
-        DW      $14A0
-        DB      $0F
-        DW      $15A0
-        DB      $0F
-        DW      $16A0
-        DB      $0F
-        DW      $17A0
-        DB      $0F
-        DW      $10C0
-        DB      $F0
-        DW      $11C0
-        DB      $F0
-        DW      $12C0
-        DB      $F0
-        DW      $13C0
-        DB      $F0
-        DW      $14C0
-        DB      $0F
-        DW      $15C0
-        DB      $0F
-        DW      $16C0
-        DB      $0F
-        DW      $17C0
-        DB      $0F
-        DW      $10E0
-        DB      $F0
-        DW      $11E0
-        DB      $F0
-        DW      $12E0
-        DB      $F0
-        DW      $13E0
-        DB      $F0
-        DW      $14E0
-        DB      $0F
-        DW      $15E0
-        DB      $0F
-        DW      $16E0
-        DB      $0F
-        DW      $17E0
-        DB      $0F
-CheckerLineTableEnd:
-
 ProgramEnd:
 
 ; =========================================================================
