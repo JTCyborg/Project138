@@ -131,7 +131,7 @@ FillTop16Slots:
         ; Lower half: D,E,D,E. Screen 5 keeps test-2 attributes;
         ; screen 7 gets the rotated attributes. Repeat each pair of slots
         ; so both pages retain their own attributes for the full character row.
-        LD      B,24
+        LD      B,12
 FillBottom16Rows:
         PUSH    BC
         LD      HL,MCData16Pattern
