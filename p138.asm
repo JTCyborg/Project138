@@ -137,49 +137,9 @@ PurpleDelay:
         LD      A,4
         OUT     ($FE),A
 
-        ; Each 448T slot: page switch (12T), NOP (4T),
-        ; sixteen POP/LD(nn),HL pairs (416T), four NOPs (16T).
-        ; This updates all 32 attributes from left to right in one page.
+        ; 7FFD value 31 displays bank 7, mapped at C000: write D800.
+        ; Value 23 displays bank 5: write 5800. Each slot is 448 T-states.
         OUT     (C),D
-        NOP
-        POP     HL
-        LD      ($5800),HL
-        POP     HL
-        LD      ($5802),HL
-        POP     HL
-        LD      ($5804),HL
-        POP     HL
-        LD      ($5806),HL
-        POP     HL
-        LD      ($5808),HL
-        POP     HL
-        LD      ($580A),HL
-        POP     HL
-        LD      ($580C),HL
-        POP     HL
-        LD      ($580E),HL
-        POP     HL
-        LD      ($5810),HL
-        POP     HL
-        LD      ($5812),HL
-        POP     HL
-        LD      ($5814),HL
-        POP     HL
-        LD      ($5816),HL
-        POP     HL
-        LD      ($5818),HL
-        POP     HL
-        LD      ($581A),HL
-        POP     HL
-        LD      ($581C),HL
-        POP     HL
-        LD      ($581E),HL
-        NOP
-        NOP
-        NOP
-        NOP
-
-        OUT     (C),E
         NOP
         POP     HL
         LD      ($D800),HL
@@ -218,7 +178,7 @@ PurpleDelay:
         NOP
         NOP
 
-        OUT     (C),D
+        OUT     (C),E
         NOP
         POP     HL
         LD      ($5800),HL
@@ -257,7 +217,7 @@ PurpleDelay:
         NOP
         NOP
 
-        OUT     (C),E
+        OUT     (C),D
         NOP
         POP     HL
         LD      ($D800),HL
@@ -291,6 +251,45 @@ PurpleDelay:
         LD      ($D81C),HL
         POP     HL
         LD      ($D81E),HL
+        NOP
+        NOP
+        NOP
+        NOP
+
+        OUT     (C),E
+        NOP
+        POP     HL
+        LD      ($5800),HL
+        POP     HL
+        LD      ($5802),HL
+        POP     HL
+        LD      ($5804),HL
+        POP     HL
+        LD      ($5806),HL
+        POP     HL
+        LD      ($5808),HL
+        POP     HL
+        LD      ($580A),HL
+        POP     HL
+        LD      ($580C),HL
+        POP     HL
+        LD      ($580E),HL
+        POP     HL
+        LD      ($5810),HL
+        POP     HL
+        LD      ($5812),HL
+        POP     HL
+        LD      ($5814),HL
+        POP     HL
+        LD      ($5816),HL
+        POP     HL
+        LD      ($5818),HL
+        POP     HL
+        LD      ($581A),HL
+        POP     HL
+        LD      ($581C),HL
+        POP     HL
+        LD      ($581E),HL
         NOP
         NOP
         NOP
