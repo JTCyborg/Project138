@@ -3877,21 +3877,10 @@ PurpleDelay:
 SavedSP:
         DW      0
 
-; 96 two-scanline colour bands, cycling through the eight INK colours.
-; 96 POP-LD source rows: distinct page/phase patterns, 32 attributes per slot.
-; 96 source rows. Each row has four 64-pixel-wide colour panels.
-; Slot order per attribute row: bank5 phase A, bank7 phase A,
-; bank5 phase B, bank7 phase B. Each panel spans 8 attributes.
 ; 96 raster slots are divided into four 24-slot test bands.
-; Each 8-pixel column shows a colour pair:
-;   bank 5 supplies pair bits 0..2, bank 7 supplies pair bits 3..5.
-; The two screen banks alternate every two scanlines.
-; The bands therefore contain 8, 16, 24 and 32 distinct colour pairs.
-; Within each band the same pattern is held for all 24 slots.
-; 96 raster slots are divided into four 24-slot test bands.
-; Each 8-pixel column shows a colour pair across the two alternating screens:
+; Each 8-pixel column shows a colour pair across the alternating screens:
 ;   bank 5 supplies the low three bits, bank 7 supplies the high three bits.
-; The bands contain 8, 16, 24 and 32 distinct colour pairs, respectively.
+; The four bands contain 8, 16, 24 and 32 distinct colour pairs.
 ; The first band uses all eight base colours against white.
 MCData:
         DB      0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6,7,7,7,7
