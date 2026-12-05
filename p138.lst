@@ -5577,52 +5577,52 @@
 4193  B532              ; Loads P138MAIN.C at 8000h and starts it.
 4194  B532              ; Keep the disk filename exactly "boot.B" (uppercase extension).
 4195  B532              ; =========================================================================
-4196  B532                      ORG     $B000
-4197  B000              CLEAR       EQU $FD
-4198  B000              LOAD        EQU $EF
-4199  B000              CODE        EQU $AF
-4200  B000              REM         EQU $EA
-4201  B000              RANDOMIZE   EQU $F9
-4202  B000              USR         EQU $C0
-4203  B000
-4204  B000              basic_loader:
-4205  B000 00 0A                DB      0,10
-4206  B002 0D 00                DW      l10_len
-4207  B004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
-4207  B008 36 37 0E 00
-4207  B00C 00 7F FF 00
-4207  B010 0D
-4208  B011              l10_len EQU     $-l10
-4209  B011
-4210  B011 00 14                DB      0,20
-4211  B013 2B 00                DW      l20_len
-4212  B015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
-4212  B019 36 31 39 0E
-4212  B01D 00 00
-4213  B01F 03 3D                DW      15619
-4214  B021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
-4214  B025 4C 4F 41 44
-4214  B029 20 22 50 31
-4214  B02D 33 38 4D 41
-4214  B031 49 4E 22 20
-4214  B035 43 4F 44 45
-4214  B039 20 33 32 37
-4214  B03D 36 38 0D
-4215  B040              l20_len EQU     $-l20
-4216  B040
-4217  B040 00 1E                DB      0,30
-4218  B042 0D 00                DW      l30_len
-4219  B044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
-4219  B048 37 36 38 0E
-4219  B04C 00 00
-4220  B04E 00 80                DW      32768
-4221  B050 0D                   DB      $0D
-4222  B051              l30_len EQU     $-l30
-4223  B051
-4224  B051 80                   DB      $80
-4225  B052              basic_loader_end:
-4226  B052
-4227  B052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
-4228  B052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
-4229  B052
+4196  B532                      ORG     $6000
+4197  6000              CLEAR       EQU $FD
+4198  6000              LOAD        EQU $EF
+4199  6000              CODE        EQU $AF
+4200  6000              REM         EQU $EA
+4201  6000              RANDOMIZE   EQU $F9
+4202  6000              USR         EQU $C0
+4203  6000
+4204  6000              basic_loader:
+4205  6000 00 0A                DB      0,10
+4206  6002 0D 00                DW      l10_len
+4207  6004 FD 33 32 37  l10:    DB      CLEAR, "32767", $0E, $00, $00, $7F, $FF, $00, $0D
+4207  6008 36 37 0E 00
+4207  600C 00 7F FF 00
+4207  6010 0D
+4208  6011              l10_len EQU     $-l10
+4209  6011
+4210  6011 00 14                DB      0,20
+4211  6013 2B 00                DW      l20_len
+4212  6015 F9 C0 31 35  l20:    DB      RANDOMIZE, USR, "15619", $0E, $00, $00
+4212  6019 36 31 39 0E
+4212  601D 00 00
+4213  601F 03 3D                DW      15619
+4214  6021 00 3A EA 3A          DB      0, $3A, REM, $3A, "LOAD ", 34, "P138MAIN", 34, " CODE 32768", $0D
+4214  6025 4C 4F 41 44
+4214  6029 20 22 50 31
+4214  602D 33 38 4D 41
+4214  6031 49 4E 22 20
+4214  6035 43 4F 44 45
+4214  6039 20 33 32 37
+4214  603D 36 38 0D
+4215  6040              l20_len EQU     $-l20
+4216  6040
+4217  6040 00 1E                DB      0,30
+4218  6042 0D 00                DW      l30_len
+4219  6044 F9 C0 33 32  l30:    DB      RANDOMIZE, USR, "32768", $0E, $00, $00
+4219  6048 37 36 38 0E
+4219  604C 00 00
+4220  604E 00 80                DW      32768
+4221  6050 0D                   DB      $0D
+4222  6051              l30_len EQU     $-l30
+4223  6051
+4224  6051 80                   DB      $80
+4225  6052              basic_loader_end:
+4226  6052
+4227  6052                      SAVETRD "p138.trd","boot.B",basic_loader,basic_loader_end-basic_loader,10
+4228  6052                      SAVETRD "p138.trd","P138MAIN.C",$8000,ProgramEnd-$8000
+4229  6052
 # file closed: p138.asm
