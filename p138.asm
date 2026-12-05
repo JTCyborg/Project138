@@ -1,9 +1,9 @@
 ; =========================================================================
-; PROJECT138 — PENTAGON 1024 ULA BORDER OUTPUT TEST
+; PROJECT138 — PENTAGON 1024 IM2 INTERRUPT TEST
 ; Target: ZX Spectrum Pentagon 1024.
 ;
-; Alternates border colors 1 and 2 using direct OUT ($FE),A writes.
-; No interrupt handler or raster synchronization is involved.
+; Toggles the border color from the IM 2 handler once per frame.
+; The main loop waits for each interrupt using HALT.
 ; =========================================================================
 
         DEVICE  ZXSPECTRUM128
