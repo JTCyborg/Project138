@@ -62,7 +62,7 @@ InterruptHandler:
         OUT     ($FE),A
 
         ; Hold purple for approximately 16 Pentagon scanlines.
-        LD      BC,137
+        LD      BC,686
 PurpleDelay:
         DEC     BC
         LD      A,B
