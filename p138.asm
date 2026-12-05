@@ -4123,6 +4123,9 @@ MCData:
 ; A and B contain exactly the same 16 attribute colours in different order.
 ; D,E,D,E repeats each page's complete 32-byte attribute row twice.
 ; The bitmap in both screen banks is identical.
+; Four raster slots are D,E,D,E. Therefore the source order must be A,B,A,B:
+; D writes A to hidden page 5 twice; E writes B to hidden page 7 twice.
+; Each page keeps one stable complete 16-attribute row for both scanlines.
 MCData32Stream:
         DB      0,1,2,3,4,5,6,7,64,65,66,67,68,69,70,71,0,1,2,3,4,5,6,7,64,65,66,67,68,69,70,71
         DB      64,65,66,67,68,69,70,71,0,1,2,3,4,5,6,7,64,65,66,67,68,69,70,71,0,1,2,3,4,5,6,7
